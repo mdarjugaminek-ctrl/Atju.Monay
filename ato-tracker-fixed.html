@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#090b10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>ATO - ৩০ দিনের ট্রেডিং ট্র্যাকার</title>
+<style>
+:root{
+  --bg:#090b10; --card:#121620; --line:#1f2636; --text:#fff; --muted:#8b95a5;
+  --field:#0b0e14; --head:#161b26; --modal:#0d1017; --panel:#141824;
+  --green:#00e676; --red:#ff1744; --blue:#2979ff;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+html,body{background:var(--bg) !important;color:var(--text);transition:background .3s;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;padding-top:env(safe-area-inset-top,0px)}
+input,textarea{-webkit-user-select:text;user-select:text}
+body{padding-bottom:60px;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:0 12px}
+.ico{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex-shrink:0}
+.ico svg{width:1em;height:1em;display:block}
+.btn-set{display:inline-flex;align-items:center;gap:6px;background:var(--card);color:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:8px;font-size:13px;cursor:pointer}
+.lbtn,.shot{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.balance-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);padding:10px 12px 8px;border-bottom:1px solid var(--line);box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.balance-inner{max-width:640px;margin:0 auto}
+.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.topline h1{font-size:15px;font-weight:700}
+.user{font-size:11px;color:var(--green);margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center}
+.stats span{display:block;font-size:10px;color:var(--muted);margin-bottom:3px}
+.stats strong{font-size:14px}
+.g{color:var(--green)} .r{color:var(--red)}
+.inputs{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin:14px 0}
+.inputs label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.inputs input{width:100%;background:var(--field);border:1px solid var(--line);color:var(--text);-webkit-text-fill-color:var(--text);padding:9px;border-radius:8px;font-size:15px;font-weight:700;outline:none}
+.inputs input:focus{border-color:var(--blue)}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:12px;min-width:520px}
+th{background:var(--head);color:var(--muted);padding:10px 6px;font-weight:600;border-bottom:1px solid var(--line)}
+td{padding:9px 6px;border-bottom:1px solid var(--line)}
+.tp{color:#00ff88;font-weight:800;background:rgba(0,230,118,.14);text-shadow:0 0 7px rgba(0,230,118,.65)}
+.sl{color:#ff4466;font-weight:800;background:rgba(255,23,68,.14);text-shadow:0 0 7px rgba(255,23,68,.65)}
+th:nth-child(4){color:#00e676}
+th:nth-child(5){color:#ff1744}
+.boxes{display:flex;gap:6px;justify-content:center}
+.box{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.box.W{background:var(--green);color:#000;border-color:var(--green)}
+.box.L{background:var(--red);color:#fff;border-color:var(--red)}
+.box.off{opacity:.3;cursor:not-allowed}
+.popup{display:none;position:fixed;z-index:500;background:#1e2533;border:1px solid #4a5975;border-radius:8px;padding:5px;gap:5px;box-shadow:0 6px 16px rgba(0,0,0,.85)}
+.popup.on{display:flex}
+.popup button{width:32px;height:32px;border:none;border-radius:6px;font-weight:700;font-size:14px;cursor:pointer}
+.pw{background:var(--green);color:#000}.pl{background:var(--red);color:#fff}.pc{background:#3a455c;color:#fff}
+.hit{font-size:10px;font-weight:700;margin-top:4px}
+.kb{cursor:pointer}
+.kb.act{outline:2px solid #00e5ff;outline-offset:1px}
+.kbd{display:none;position:fixed;left:0;right:0;bottom:0;z-index:2000;background:var(--modal);border-top:2px solid #00e5ff;contain:layout paint;padding:2px 3px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.6)}
+.kbd.on{display:block}
+.kbd-body{max-height:46vh;overflow-y:auto}
+.kr{display:flex;justify-content:center;margin:0}
+.k{flex:1;min-width:0;height:46px;margin:2px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;font-size:21px;font-weight:600;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.k:active{background:var(--blue);color:#fff}
+.k.rgbhit{animation:keyRgb .55s linear 1;position:relative;z-index:1}
+@keyframes keyRgb{
+  0%{border-color:#ff003c;box-shadow:0 0 10px 2px #ff003c,inset 0 0 8px rgba(255,0,60,.6)}
+  20%{border-color:#ffea00;box-shadow:0 0 10px 2px #ffea00,inset 0 0 8px rgba(255,234,0,.6)}
+  40%{border-color:#00ff5e;box-shadow:0 0 10px 2px #00ff5e,inset 0 0 8px rgba(0,255,94,.6)}
+  60%{border-color:#00f0ff;box-shadow:0 0 10px 2px #00f0ff,inset 0 0 8px rgba(0,240,255,.6)}
+  80%{border-color:#d500f9;box-shadow:0 0 10px 2px #d500f9,inset 0 0 8px rgba(213,0,249,.6)}
+  100%{border-color:var(--line);box-shadow:0 0 0 0 transparent}
+}
+.k.big{height:54px;font-size:26px}
+.k.fn{background:var(--head);font-size:16px}
+.k.sp{flex:4}
+.k.ok{background:var(--green);color:#000;flex:2;font-size:16px}
+.k.on2{background:var(--blue);color:#fff}
+.klist{display:grid;grid-template-columns:repeat(3,1fr)}
+.klist .k{height:46px;font-size:17px}
+.k[data-act=lang]{flex:2;white-space:nowrap;overflow:hidden}
+body.kb-open{padding-bottom:calc(var(--kbh,0px) + 60px)}
+body.kb-open .overlay{align-items:flex-start;padding-bottom:calc(var(--kbh,0px) + 10px)}
+body.kb-open .modal{max-height:calc(100vh - var(--kbh,0px) - 24px)}
+.row2{display:flex;gap:8px}
+.lbtn{flex:1;padding:10px;border-radius:8px;border:1.5px solid #ff003c;background:var(--field);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;animation:rgbSmall 3s linear infinite}
+.lbtn.on{background:var(--blue);color:#fff}
+.chk{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text)}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.adj{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--text)}
+.adj b{min-width:26px;text-align:center;font-size:14px}
+.adjb{width:38px;height:32px;border-radius:8px;border:1.5px solid #ff003c;background:var(--field);color:var(--text);font-size:20px;font-weight:700;cursor:pointer;animation:rgbSmall 3s linear infinite}
+.toast{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:24px;max-width:92%;z-index:3000;background:var(--modal);color:var(--text);border:2px solid #ff003c;animation:rgbSmall 3s linear infinite;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.toast.on{display:block}
+body.kb-open .toast{bottom:calc(var(--kbh,0px) + 12px)}
+.sel{width:100%;background:var(--field);color:var(--text);border:1.5px solid #ff003c;animation:rgbSmall 3s linear infinite;border-radius:8px;padding:10px;font-size:14px;font-weight:700}
+.sel option{background:var(--modal);color:var(--text)}
+.clock{font-size:11px;color:var(--muted);margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.clock b{color:var(--text);font-size:14px;letter-spacing:.3px}
+.shot{width:100%;margin:12px 0 0;padding:12px;border-radius:10px;border:1.5px solid #ff003c;background:var(--card);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;animation:rgbSmall 3s linear infinite}
+.tbl,.stats{direction:ltr}
+.inputs input,.sec input.kb[data-kb=num]{direction:ltr}
+.note{font-size:11px;color:var(--muted);margin:10px 2px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;align-items:center;justify-content:center;padding:14px}
+.overlay.on{display:flex}
+@keyframes rgbBorder{0%{border-color:#ff003c}20%{border-color:#00ff66}40%{border-color:#00e5ff}60%{border-color:#d500f9}80%{border-color:#ff3d00}100%{border-color:#ff003c}}
+@keyframes rgbSmall{0%{border-color:#ff003c}33%{border-color:#00ff66}66%{border-color:#00e5ff}100%{border-color:#ff003c}}
+@keyframes rgbText{0%{color:#ff4d6d}25%{color:#00ff66}50%{color:#00e5ff}75%{color:#d500f9}100%{color:#ff4d6d}}
+.modal{background:var(--modal);width:100%;max-width:410px;border-radius:16px;padding:18px;border:2px solid #ff003c;animation:rgbBorder 4s linear infinite;max-height:92vh;overflow-y:auto}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.mhead h3{display:inline-flex;align-items:center;gap:6px;animation:rgbText 4s linear infinite}
+.x{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer}
+.sec{margin-bottom:14px;background:var(--panel);border:1.5px solid #ff003c;border-radius:10px;padding:12px;animation:rgbSmall 3s linear infinite}
+.sec h4{display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:8px;animation:rgbText 4s linear infinite}
+.sec label{display:block;font-size:12px;color:var(--text);opacity:.85;margin-bottom:5px}
+.sec input.kb{width:100%;background:var(--field);border:1.5px solid #ff003c;animation:rgbSmall 3s linear infinite;color:var(--text) !important;-webkit-text-fill-color:var(--text);caret-color:var(--text);padding:9px;border-radius:8px;font-size:15px;font-weight:700;outline:none}
+.sec input::placeholder,.inputs input::placeholder{color:var(--muted);-webkit-text-fill-color:var(--muted);font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:10px;color:var(--muted);margin-top:6px;display:block}
+.gbtn{width:100%;background:#fff;color:#111827;border:2px solid #ff003c;animation:rgbSmall 3s linear infinite;padding:10px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.outbtn{width:100%;background:var(--red);color:#fff;border:none;padding:10px;border-radius:8px;font-weight:700;cursor:pointer}
+.save{width:100%;background:var(--blue);color:#fff;border:2px solid #ff003c;animation:rgbSmall 3s linear infinite;padding:12px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}
+.dots{display:flex;gap:10px;flex-wrap:wrap}
+.dot{width:28px;height:28px;border-radius:50%;border:2px solid #fff;cursor:pointer}
+.reset{margin-top:10px;width:100%;background:transparent;color:var(--red);border:1px solid rgba(255,23,68,.4);padding:9px;border-radius:8px;font-size:12px;cursor:pointer}
+#calcTbl{min-width:0;font-size:11px}
+#calcTbl th,#calcTbl td{padding:7px 3px}
+#calcTbl small{color:var(--muted);font-weight:400}
+.startwrap{position:relative}
+.startwrap input{padding-right:34px}
+.tick{position:absolute;right:3px;top:3px;bottom:3px;width:28px;border:none;border-radius:6px;background:var(--green);color:#000;font-weight:800;font-size:15px;cursor:pointer}
+.kbtop{display:flex;justify-content:flex-end}
+.kbtop button{display:inline-flex;align-items:center;justify-content:center;background:none;border:none;color:var(--text);font-size:16px;line-height:20px;padding:2px 12px;cursor:pointer}
+.kbd.img .k{background:rgba(20,24,36,.68)}
+.kbd.img .k.fn{background:rgba(30,36,52,.78)}
+.kbd.img .k.ok{background:var(--green)}
+.kbd.img .k.on2{background:var(--blue)}
+.kbset{display:none;position:fixed;left:8px;right:8px;bottom:calc(var(--kbh,0px) + 8px);z-index:2500;background:var(--modal);border:2px solid #ff003c;animation:rgbSmall 3s linear infinite;border-radius:14px;padding:12px;max-height:60vh;overflow-y:auto;box-shadow:0 6px 18px rgba(0,0,0,.7)}
+.kbset.on{display:block}
+.kbset label{font-size:12px;display:block;margin-bottom:4px;color:var(--text)}
+.kbset-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px}
+.kbset-h b{display:inline-flex;align-items:center;gap:6px}
+.kbsw{display:flex;flex-wrap:wrap;gap:8px}
+.kbsw div{width:38px;height:38px;border-radius:8px;border:2px solid var(--line);cursor:pointer}
+.kbsw div.cur{border-color:#fff}
+.neon{margin:12px 0 0;padding:14px 10px 8px;border-radius:14px;background:#05060c;border:3px solid #ff003c;animation:rgbBorder 4s linear infinite;text-align:center;overflow:hidden;direction:ltr}
+.neon-glow{display:block;line-height:1.3}
+.neon-name{display:inline-block;white-space:nowrap;font-size:44px;font-weight:900;line-height:1.35;padding:0 6px;letter-spacing:2px}
+.neon-name .nl{display:inline-block;color:var(--nf,rgba(0,229,255,.14));-webkit-text-stroke:2.6px var(--nc,#00e5ff);paint-order:stroke fill;text-shadow:0 0 8px var(--nc,#00e5ff);will-change:color}
+.user .nl{display:inline-block;color:var(--nf,rgba(0,229,255,.14));-webkit-text-stroke:1px var(--nc,#00e5ff);paint-order:stroke fill;font-weight:800;letter-spacing:.5px;text-shadow:0 0 4px var(--nc,#00e5ff)}
+.user .nlp{color:var(--green);-webkit-text-stroke:0;text-shadow:none;margin-right:2px}
+.neon svg{display:block;width:100%;height:42px;filter:drop-shadow(0 0 5px #00f0ff)}
+.neon polyline{fill:none;stroke:url(#neonGrad);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:260 40;animation:neonRun 2s linear infinite}
+@keyframes neonRun{to{stroke-dashoffset:-300}}
+#splash{position:fixed;inset:0;z-index:9999;background:#05060c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:opacity .6s ease;padding:20px}
+#splash.out{opacity:0;pointer-events:none}
+#splash .neon-name.sp-line{display:block;font-size:46px;letter-spacing:3px;line-height:1.25;max-width:100%}
+#splash .sp-small{font-size:34px}
+#splash .nl{opacity:0;animation:spIn .55s ease forwards}
+@keyframes spIn{0%{opacity:0;transform:scale(.4) translateY(12px)}100%{opacity:1;transform:none}}
+#splash svg{width:86%;max-width:420px;height:60px;margin-top:14px;filter:drop-shadow(0 0 5px #00f0ff)}
+#splash polyline{fill:none;stroke:url(#neonGrad);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:spDraw 1.6s ease .5s forwards}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+#authScreen{display:none;position:fixed;inset:0;z-index:1500;background:#05060c;overflow-y:auto;padding:24px 16px calc(30px + env(safe-area-inset-bottom,0px))}
+#authScreen.on{display:block}
+body.kb-open #authScreen{padding-bottom:calc(var(--kbh,0px) + 24px)}
+.auth-card{max-width:400px;margin:0 auto;color:#fff}
+.auth-card h2{text-align:center;font-size:18px;margin:10px 0 14px}
+.auth-logo{display:block;font-size:30px;text-align:center;letter-spacing:2px;white-space:normal;line-height:1.2;margin-top:6px}
+#aMsg{color:#ff4d6d;font-size:12px;font-weight:700;text-align:center;min-height:16px;margin:6px 0}
+.alink{text-align:center;font-size:13px;color:#80deea;margin-top:12px;cursor:pointer;text-decoration:underline}
+.socrow{display:flex;justify-content:center;gap:12px;margin:10px 0 4px}
+.soc{width:44px;height:44px;border-radius:50%;border:2px solid #ff003c;animation:rgbSmall 3s linear infinite;color:#fff;font-size:19px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mm{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.mm h4{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:8px}
+.mm .r2{display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mm .r2:last-child{border-bottom:none}
+.mm .r2 b{font-size:13px}
+#usdLine{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="neon-name sp-line" id="spA"></div>
+  <div class="neon-name sp-line sp-small" id="spB"></div>
+  <svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="neonGradSplash" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0"><stop offset="0%" stop-color="#ff1744"/><stop offset="50%" stop-color="#00ff5e"/><stop offset="100%" stop-color="#d500f9"/></linearGradient></defs><polyline points="0,22 40,22 48,14 56,28 68,3 80,37 90,22 140,22 150,12 158,22 200,22 210,5 222,36 232,16 240,22 300,22" stroke="url(#neonGradSplash)"/></svg>
+</div>
+
+<div class="balance-bar">
+  <div class="balance-inner">
+    <div class="topline">
+      <div>
+        <h1 data-i="title"></h1>
+        <div class="user" id="userLine"></div>
+      </div>
+      <button class="btn-set" onclick="openSettings()"><span class="ico" data-ic="gear"></span><span data-i="settingsBtn"></span></button>
+    </div>
+    <div class="clock" id="clock"></div>
+    <div class="stats">
+      <div><span data-i="lblBal"></span><strong id="sBal">$0.00</strong></div>
+      <div><span data-i="lblPL"></span><strong id="sPL">$0.00</strong></div>
+      <div><span data-i="lblWL"></span><strong id="sWL">0 / 0</strong></div>
+      <div><span data-i="lblWR"></span><strong id="sWR">0%</strong></div>
+    </div>
+    <div id="usdLine"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="neon">
+    <div class="neon-glow" id="neonBox"><b class="neon-name" id="neonName">ATO TRADER</b></div>
+    <svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="neonGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0"><stop offset="0%" stop-color="#ff1744"/><stop offset="16%" stop-color="#ff9100"/><stop offset="33%" stop-color="#ffea00"/><stop offset="50%" stop-color="#00ff5e"/><stop offset="66%" stop-color="#00f0ff"/><stop offset="83%" stop-color="#2979ff"/><stop offset="100%" stop-color="#d500f9"/></linearGradient></defs><polyline points="0,22 40,22 48,14 56,28 68,3 80,37 90,22 140,22 150,12 158,22 200,22 210,5 222,36 232,16 240,22 300,22"/></svg>
+  </div>
+  <div class="inputs">
+    <div><label data-i="inStart"></label><div class="startwrap"><input type="text" class="kb" data-kb="num" inputmode="none" readonly autocomplete="off" id="inStart" oninput="onInput()"><button type="button" class="tick" onclick="kbClose();onInput()">✓</button></div></div>
+    <div><label data-i="inEntry"></label><input type="text" class="kb" data-kb="num" inputmode="none" readonly autocomplete="off" id="inEntry" oninput="onInput()"></div>
+    <div><label data-i="inPay"></label><input type="text" class="kb" data-kb="num" inputmode="none" readonly autocomplete="off" id="inPay" oninput="onInput()"></div>
+  </div>
+
+  <div class="tbl">
+    <table>
+      <thead>
+        <tr><th data-i="thDay"></th><th data-i="thStart"></th><th data-i="thEntry"></th><th>TP</th><th>SL</th><th data-i="thTrades"></th><th data-i="thPL"></th></tr>
+      </thead>
+      <tbody id="body"></tbody>
+    </table>
+  </div>
+  <p class="note" data-i="note"></p>
+  <div class="mm" id="mmCard"><h4><span class="ico" data-ic="briefcase"></span><span data-i="mmTitle"></span></h4><div id="mmBody"></div></div>
+  <div class="row2" style="margin-top:12px">
+    <button class="shot" style="margin:0" onclick="downloadShot()"><span class="ico" data-ic="camera"></span><span data-i="shotBtn"></span></button>
+    <button class="shot" style="margin:0" onclick="copyResult()"><span class="ico" data-ic="copy"></span><span data-i="copyBtn"></span></button>
+  </div>
+  <button class="shot" onclick="pasteImport()"><span class="ico" data-ic="clipboard"></span><span data-i="pasteBtn"></span></button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div id="authScreen">
+  <div class="auth-card">
+    <div class="neon-name auth-logo" id="authLogo"></div>
+    <h2 id="authTitle"></h2>
+    <div class="sec">
+      <div id="aNameWrap"><label data-i="aName"></label><input type="text" class="kb" data-kb="text" inputmode="none" readonly autocomplete="off" id="aName"></div>
+      <label data-i="aEmail" style="margin-top:10px"></label><input type="text" class="kb" data-kb="text" inputmode="none" readonly autocomplete="off" id="aEmail">
+      <label data-i="aPass" style="margin-top:10px"></label><input type="password" class="kb" data-kb="text" inputmode="none" readonly autocomplete="off" id="aPass">
+    </div>
+    <p id="aMsg"></p>
+    <button class="save" id="authBtn" onclick="doAuth()"></button>
+    <button class="gbtn" style="margin-top:10px" onclick="googleLogin()"><b style="color:#4285F4">G</b> <span data-i="aGoogle"></span></button>
+    <p class="alink" id="authToggle" onclick="authToggle()"></p>
+    <p class="alink" data-i="aSkip" onclick="authSkip()"></p>
+  </div>
+</div>
+
+<div class="overlay" id="supOverlay" style="z-index:1800">
+  <div class="modal">
+    <div class="mhead"><h3><span class="ico" data-ic="headset"></span><span data-i="supTitle"></span></h3><button class="x" onclick="closeSupport()">✕</button></div>
+    <button class="lbtn" style="width:100%;margin-bottom:10px;padding:14px" onclick="openLink(SUPPORT.telegram)"><span class="ico" data-ic="telegram"></span><span data-i="supTg"></span></button>
+    <button class="lbtn" style="width:100%;padding:14px" onclick="openLink(SUPPORT.whatsapp)"><span class="ico" data-ic="whatsapp"></span><span data-i="supWa"></span></button>
+  </div>
+</div>
+
+<div class="kbd" id="kbd"><div class="kbtop"><button type="button" onclick="kbSetToggle()"><span class="ico" data-ic="gear"></span></button></div><div class="kbd-body" id="kbdBody"></div></div>
+
+<div class="kbset" id="kbSet">
+  <div class="kbset-h"><b><span class="ico" data-ic="keyboard"></span><span data-i="kbSetTitle"></span></b><button class="x" onclick="kbSetClose()">✕</button></div>
+  <label data-i="kbLangLbl"></label>
+  <select id="kbLangSel" class="sel" onchange="kbPickLang(this.value)"></select>
+  <label data-i="kbBgTitle" style="margin-top:10px"></label>
+  <div class="kbsw" id="kbSw"></div>
+  <div class="row2" style="margin-top:10px">
+    <button class="lbtn" onclick="document.getElementById('kbFile').click()"><span class="ico" data-ic="image"></span><span data-i="kbGallery"></span></button>
+    <button class="lbtn" onclick="kbPickBg('')"><span data-i="kbDefault"></span></button>
+  </div>
+  <input type="file" id="kbFile" accept="image/*" style="display:none" onchange="kbFileChosen(this)">
+</div>
+
+<div class="popup" id="popup">
+  <button class="pw" onclick="setTrade('W')">W</button>
+  <button class="pl" onclick="setTrade('L')">L</button>
+  <button class="pc" onclick="setTrade(null)">×</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="mhead"><h3 data-i="sTitle"></h3><button class="x" onclick="closeSettings()">✕</button></div>
+    <div class="sec">
+      <h4><span class="ico" data-ic="target"></span><span data-i="secTpSl"></span></h4>
+      <div class="two">
+        <div><label>TP (%)</label><input type="text" class="kb" data-kb="num" inputmode="none" readonly autocomplete="off" id="inTp" data-ph="phEg"></div>
+        <div><label>SL (%)</label><input type="text" class="kb" data-kb="num" inputmode="none" readonly autocomplete="off" id="inSl" data-ph="phEg"></div>
+      </div>
+      <span class="hint" data-i="tpSlHint"></span>
+    </div>
+    <div class="sec">
+      <h4><span class="ico" data-ic="hash"></span><span data-i="secCount"></span></h4>
+      <label data-i="lblCount"></label>
+      <input type="text" class="kb" data-kb="num" inputmode="none" readonly autocomplete="off" id="inCount" data-ph="phCount">
+      <span class="hint" data-i="countHint"></span>
+    </div>
+    <div class="sec">
+      <button class="lbtn" style="width:100%" onclick="openCalc()"><span class="ico" data-ic="calc"></span><span data-i="calcBtn"></span></button>
+    </div>
+    <div class="sec">
+      <h4><span class="ico" data-ic="user"></span><span data-i="secName"></span></h4>
+      <input type="text" class="kb" data-kb="text" inputmode="none" readonly autocomplete="off" id="inName" data-ph="phName">
+    </div>
+    <div class="sec">
+      <h4><span class="ico" data-ic="palette"></span><span data-i="secBg"></span></h4>
+      <div class="dots">
+        <div class="dot" style="background:#090b10" onclick="setBg('#090b10')"></div>
+        <div class="dot" style="background:#120914" onclick="setBg('#120914')"></div>
+        <div class="dot" style="background:#07140d" onclick="setBg('#07140d')"></div>
+        <div class="dot" style="background:#000000" onclick="setBg('#000000')"></div>
+        <div class="dot" style="background:#0b1530" onclick="setBg('#0b1530')"></div>
+        <div class="dot" style="background:#1c1414" onclick="setBg('#1c1414')"></div>
+        <input type="color" id="bgPicker" oninput="setBg(this.value)" style="width:32px;height:32px;border:none;background:none;cursor:pointer">
+      </div>
+      <div class="adj"><span data-i="bright"></span>
+        <button class="adjb" onclick="adjBg(-1)">−</button><input type="range" min="1" max="100" id="bgRange" oninput="setBgV(this.value)" style="flex:1;min-width:0"><button class="adjb" onclick="adjBg(1)">+</button><b id="bgLv" style="min-width:34px">50</b>
+      </div>
+    </div>
+    <div class="sec">
+      <h4><span class="ico" data-ic="pen"></span><span data-i="secTxt"></span></h4>
+      <div class="dots">
+        <div class="dot" style="background:#ffffff" onclick="setTxt('#ffffff')"></div>
+        <div class="dot" style="background:#ffd54f" onclick="setTxt('#ffd54f')"></div>
+        <div class="dot" style="background:#80deea" onclick="setTxt('#80deea')"></div>
+        <div class="dot" style="background:#f48fb1" onclick="setTxt('#f48fb1')"></div>
+        <div class="dot" style="background:#a5d6a7" onclick="setTxt('#a5d6a7')"></div>
+        <input type="color" oninput="setTxt(this.value)" style="width:32px;height:32px;border:none;background:none;cursor:pointer">
+      </div>
+      <div class="adj"><span data-i="bright"></span>
+        <button class="adjb" onclick="adjTxt(-1)">−</button><input type="range" min="1" max="100" id="txRange" oninput="setTxV(this.value)" style="flex:1;min-width:0"><button class="adjb" onclick="adjTxt(1)">+</button><b id="txLv" style="min-width:34px">50</b>
+      </div>
+      <span class="hint" data-i="txtHint"></span>
+    </div>
+    <div class="sec">
+      <h4><span class="ico" data-ic="volume"></span><span data-i="secSound"></span></h4>
+      <label class="chk"><input type="checkbox" id="soundChk" onchange="setSound(this.checked)"><span data-i="soundOn"></span></label>
+      <button class="lbtn" style="margin-top:8px;width:100%" onclick="soundTest()"><span class="ico" data-ic="volume"></span><span data-i="soundTest"></span></button>
+      <span class="hint" data-i="soundHint"></span>
+    </div>
+    <div class="sec">
+      <h4><span class="ico" data-ic="mic"></span><span data-i="secVoice"></span></h4>
+      <select id="voiceSel" class="sel" onchange="setVoice(this.value)"></select>
+      <select id="genderSel" class="sel" style="margin-top:8px" onchange="setGender(this.value)">
+        <option value="" data-i="gAuto"></option>
+        <option value="female" data-i="gFemale"></option>
+        <option value="male" data-i="gMale"></option>
+      </select>
+      <span class="hint" data-i="voiceHint"></span>
+    </div>
+    <div class="sec">
+      <h4><span class="ico" data-ic="globe"></span><span data-i="secLang"></span></h4>
+      <select id="langSel" class="sel" onchange="setLang(this.value)"></select>
+    </div>
+    <div class="sec">
+      <h4><span class="ico" data-ic="clock"></span><span data-i="secTime"></span></h4>
+      <select id="ctrySel" class="sel" onchange="setCountry(this.value)"></select>
+    </div>
+    <div class="sec">
+      <h4><span class="ico" data-ic="currency"></span><span data-i="secCur"></span></h4>
+      <select id="curSel" class="sel" onchange="setCurrency(this.value)"></select>
+      <span class="hint" data-i="curHint"></span>
+    </div>
+    <div class="sec">
+      <h4><span class="ico" data-ic="share"></span><span data-i="secSocial"></span></h4>
+      <div class="socrow" id="socSettings"></div>
+      <button class="lbtn" style="width:100%;margin-top:10px" onclick="openSupport()"><span class="ico" data-ic="headset"></span><span data-i="support"></span></button>
+    </div>
+    <button class="save" onclick="saveSettings()" data-i="save"></button>
+    <button class="reset" onclick="resetAll()" data-i="resetBtn"></button>
+    <div class="sec">
+      <h4><span class="ico" data-ic="cloud"></span><span data-i="secGoogle"></span></h4>
+      <p id="acctInfo" style="font-size:12px;margin-bottom:8px;opacity:.85"></p>
+      <button class="gbtn" id="btnLogin" onclick="googleLogin()" style="margin-bottom:8px">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+        <span data-i="login"></span>
+      </button>
+      <button class="outbtn" id="btnLogout" onclick="googleLogout()" data-i="logout"></button>
+      <span class="hint" data-i="cloudHint"></span>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="calcOverlay">
+  <div class="modal">
+    <div class="mhead"><h3><span class="ico" data-ic="calc"></span><span data-i="calcTitle"></span></h3><button class="x" onclick="closeCalc()">✕</button></div>
+    <div class="sec">
+      <div class="two">
+        <div><label data-i="calcPay"></label><div class="startwrap"><input type="text" class="kb" data-kb="num" inputmode="none" readonly autocomplete="off" id="inCalcPay" oninput="calcRender()"><button type="button" class="tick" onclick="kbClose();calcRender()">✓</button></div></div>
+        <div><label data-i="calcSteps"></label><div class="startwrap"><input type="text" class="kb" data-kb="num" inputmode="none" readonly autocomplete="off" id="inCalcSteps" oninput="calcRender()"><button type="button" class="tick" onclick="kbClose();calcRender()">✓</button></div></div>
+      </div>
+      <div class="two" style="margin-top:10px">
+        <div><label data-i="calcRiskIn"></label><div class="startwrap"><input type="text" class="kb" data-kb="num" inputmode="none" readonly autocomplete="off" id="inCalcRisk" oninput="calcRender()"><button type="button" class="tick" onclick="kbClose();calcRender()">✓</button></div></div>
+        <div><label data-i="calcRiskCur"></label><select id="calcRiskCur" class="sel" onchange="calcRender()"></select></div>
+      </div>
+      <div style="margin-top:10px"><label data-i="calcFirst"></label><div class="startwrap"><input type="text" class="kb" data-kb="num" inputmode="none" readonly autocomplete="off" id="inCalcBase" oninput="calcRender()"><button type="button" class="tick" onclick="kbClose();calcRender()">✓</button></div></div>
+      <button type="button" class="lbtn" style="width:100%;margin-top:10px" onclick="calcAuto()"><span class="ico" data-ic="target"></span><span data-i="calcAutoBtn"></span></button>
+      <span class="hint" id="calcBaseTxt"></span>
+    </div>
+    <div class="sec" style="padding:8px">
+      <div style="overflow-x:auto"><table id="calcTbl"><thead id="calcHead"></thead><tbody id="calcBody"></tbody></table></div>
+    </div>
+    <p class="hint" id="calcWarn" style="color:var(--red);font-weight:700"></p>
+    <p class="hint" data-i="calcNote"></p>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const DAYS = 30, MAX_COUNT = 20, KEY = 'ato_new_v3';
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDEInRK_AG2PyiHq1B0HUtGoAKexPxQcOA",
+  authDomain: "arju-6c74a.firebaseapp.com",
+  databaseURL: "https://arju-6c74a-default-rtdb.firebaseio.com",
+  projectId: "arju-6c74a",
+  storageBucket: "arju-6c74a.firebasestorage.app",
+  messagingSenderId: "481165711266",
+  appId: "1:481165711266:web:884ab122e6e3a831fa84fb",
+  measurementId: "G-MSDC9PX87S"
+};
+
+const SVG_ICONS = {
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  briefcase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+  headset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
+  target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+  hash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>',
+  calc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="12" y1="10" x2="14" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="12" y1="14" x2="14" y2="14"/><line x1="16" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="10" y2="18"/><line x1="12" y1="18" x2="16" y2="18"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+  volume: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  currency: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+  cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>',
+  keyboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+  facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>',
+  youtube: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>',
+  instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+  telegram: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 2L1 10.2l6.8 2.4L18.5 5l-8.2 8.9v5.4l3.6-3.7 5.6 4.1L22 2z"/></svg>',
+  whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  clipboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>'
+};
+function applyIcons(root) {
+  (root || document).querySelectorAll('[data-ic]').forEach(el => {
+    const k = el.dataset.ic;
+    if (SVG_ICONS[k]) el.innerHTML = SVG_ICONS[k];
+  });
+}
+
+const I18N = {
+ bn: {
+  title:'৩০ দিনের ট্রেডিং ট্র্যাকার', settingsBtn:'সেটিংস', lblBal:'বর্তমান ব্যালেন্স', lblPL:'মোট লাভ/লস', lblWL:'জয় / হার', lblWR:'জয়ের হার',
+  inStart:'শুরুর ব্যালেন্স ($)', inEntry:'এন্ট্রি সাইজ (%)', inPay:'পে-আউট (%)',
+  thDay:'দিন', thStart:'শুরু', thEntry:'এন্ট্রি', thTrades:'ট্রেড', thPL:'দিনের P/L',
+  note:'নিয়ম: সেটিংসে দেওয়া TP বা SL ছুঁলে সেদিনের বাকি বক্স বন্ধ (🔒) হয়ে যাবে।',
+  sTitle:'সেটিংস', secLang:'অ্যাপের ভাষা', secSound:'সাউন্ড', soundOn:'প্রফিট বা লস হলে ফোন কথা বলবে', soundTest:'টেস্ট করুন',
+  soundHint:'ফোনে ভয়েস না থাকলে শুধু বিপ শব্দ বাজবে।',
+  secGoogle:'Google অ্যাকাউন্ট', login:'Google দিয়ে লগইন করুন', logout:'লগআউট', cloudHint:'লগইন করলে আপনার ডেটা ক্লাউডে সেভ থাকবে।',
+  notIn:'লগইন করা নেই', loggedAs:'লগইন করা অ্যাকাউন্ট: ', loginLine:'✓ লগইন: ',
+  secName:'আপনার নাম', phName:'নাম লিখুন (বাংলা বা English)',
+  secTpSl:'TP ও SL (দৈনিক, শুরুর ব্যালেন্সের %)', phEg:'যেমন: 10',
+  tpSlHint:'খালি রাখলে এক ট্রেডের লাভ/লস অনুযায়ী TP/SL দেখাবে। TP বা SL ছুঁলে সেদিনের বাকি বক্স বন্ধ হয়ে যাবে।',
+  secCount:'দিনে কয়টা এন্ট্রি নেবেন', lblCount:'এন্ট্রির সংখ্যা (১ থেকে ২০)', phCount:'যেমন: 3', countHint:'যত লিখবেন, প্রতিদিনের সারিতে তত বক্স আসবে।',
+  secBg:'ব্যাকগ্রাউন্ড কালার', secTxt:'লেখার রঙ', bright:'কম / বেশি', txtHint:'ব্যাকগ্রাউন্ডের সাথে কার্ড, ঘর আর বক্সের রঙও নিজে থেকে মিলে যাবে।',
+  save:'সেভ করুন', resetBtn:'সব ট্রেড মুছুন', confirmReset:'সব ট্রেডের ফলাফল মুছে ফেলবেন?',
+  noFb:'Firebase সংযুক্ত হয়নি। ইন্টারনেট চেক করুন।', unauth:'Firebase Console → Authentication → Settings → Authorized domains এ এই সাইটের ডোমেইন যোগ করুন।',
+  loginErr:'লগইন সমস্যা: ', notInMsg:'আপনি এখন লগইন করা নেই।', confirmOut:'লগআউট করবেন?', outOk:'লগআউট সফল হয়েছে!', errPre:'সমস্যা: ',
+  hitTP:'TP হিট', hitSL:'SL হিট', space:'স্পেস', ok:'ঠিক আছে', clear:'মুছুন',
+  profit:'প্রফিট', loss:'লস', spLeft:'আপনি আরও {n}টি ট্রেড নিতে পারবেন।', spAll:'আজকের সব ট্রেড শেষ।',
+  spTp:'টিপি হিট হয়েছে, আজকের ট্রেড বন্ধ।', spSl:'এসএল হিট হয়েছে, আজকের ট্রেড বন্ধ।',
+  secTime:'ঘড়ির দেশ', devTime:'ফোনের সময়', shotBtn:'ছবি ডাউনলোড', shotOk:'ছবি ডাউনলোড হয়েছে।', shotErr:'ছবি বানানো যায়নি।', copyBtn:'রেজাল্ট কপি', copyOk:'কপি হয়েছে।', copyErr:'কপি করা যায়নি।', pasteBtn:'ক্লিপবোর্ড থেকে পেস্ট', pasteOk:'পেস্ট হয়েছে।', pasteErr:'পেস্ট করা যায়নি বা ডেটা বোঝা যায়নি।', pastePrompt:'ক্লিপবোর্ডের টেক্সট থেকে শুরুর ব্যালেন্স / এন্ট্রি / পে-আউট পেস্ট হবে (যেমন: 20 5 92)।',
+  secCur:'কারেন্সি', curHint:'ব্যালেন্স আপনার পছন্দের কারেন্সিতে দেখাবে।', curNoRate:'এক্সচেঞ্জ রেট পাওয়া যায়নি।', usdEq:'ডলার সমান',
+  secVoice:'ভয়েসের ভাষা', voiceAuto:'অ্যাপের ভাষার মতো', voiceNone:'ফোনে ভয়েস নেই', voiceHint:'প্রফিট/লসে এই ভাষায় কথা বলবে।',
+  gAuto:'ভয়েস: অটো', gFemale:'ভয়েস: মেয়ে', gMale:'ভয়েস: ছেলে',
+  calcBtn:'স্টেপ ক্যালকুলেটর', calcTitle:'স্টেপ ক্যালকুলেটর', calcPay:'পে-আউট (%)', calcSteps:'কয়টা স্টেপ (১–১২)',
+  calcBase:'শুরুর এন্ট্রি', calcStep:'স্টেপ', calcEntry:'এন্ট্রি', calcRisk:'মোট ঝুঁকি', calcWin:'জিতলে লাভ',
+  calcWarn:'⚠️ লাল সারিতে মোট ঝুঁকি সীমার ({l}) চেয়ে বেশি।',
+  calcNote:'প্রতি স্টেপে জিতলে আগের লস উঠে প্রথম ট্রেডের সমান লাভ থাকে।',
+  calcRiskIn:'সর্বোচ্চ ঝুঁকি (খালি = ব্যালেন্স)', calcRiskCur:'কারেন্সি', calcLimit:'ঝুঁকির সীমা', calcSafe:'সীমার ভেতরে {n} স্টেপ',
+  calcFirst:'প্রথম এন্ট্রি', calcAutoBtn:'প্রথম এন্ট্রি বের করো', calcNeed:'পে-আউট, স্টেপ ও সীমা ঠিকভাবে দিন।', calcTooSmall:'এত স্টেপ এই সীমায় সম্ভব না।',
+  kbSetTitle:'কিবোর্ড সেটিং', kbLangLbl:'কিবোর্ডের ভাষা', kbBgTitle:'কিবোর্ডের ব্যাকগ্রাউন্ড', kbGallery:'গ্যালারি থেকে', kbDefault:'ডিফল্ট', kbImgErr:'ছবি সেভ করা যায়নি।',
+  authUp:'অ্যাকাউন্ট খুলুন', authIn:'লগইন', aName:'নাম', aEmail:'জিমেইল', aPass:'পাসওয়ার্ড', aGoogle:'Google দিয়ে চালিয়ে যান', aSkip:'অ্যাকাউন্ট ছাড়া চালিয়ে যান',
+  aToIn:'আগে থেকে অ্যাকাউন্ট আছে? লগইন করুন', aToUp:'নতুন? অ্যাকাউন্ট খুলুন', aFill:'সবগুলো ঘর পূরণ করুন।', aShort:'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।',
+  aExists:'এই ইমেইল আগেই নিবন্ধিত।', aWrong:'ইমেইল বা পাসওয়ার্ড ভুল।', aBadMail:'সঠিক ইমেইল দিন।', aOff:'ইমেইল সাইনআপ চালু নেই।',
+  secSocial:'কমিউনিটি ও সাপোর্ট', support:'সাপোর্ট', supTitle:'সাপোর্ট', supTg:'টেলিগ্রাম', supWa:'হোয়াটসঅ্যাপ', linkNone:'লিংক এখনো দেওয়া হয়নি।',
+  mmTitle:'মানি ম্যানেজমেন্ট', mmBal:'বর্তমান ব্যালেন্স', mmEntry:'প্রতি ট্রেডের এন্ট্রি', mmTarget:'দৈনিক টার্গেট (TP)', mmLoss:'দৈনিক সর্বোচ্চ লস (SL)',
+  mmWorst:'সব {n}টা ট্রেড লস হলে', mmRR:'পে-আউট', spDayP:'আজকের মোট প্রফিট {a}', spDayL:'আজকের মোট লস {a}'
+ },
+ en: {
+  title:'30-Day Trading Tracker', settingsBtn:'Settings', lblBal:'Current Balance', lblPL:'Total P/L', lblWL:'Win / Loss', lblWR:'Win Rate',
+  inStart:'Start Balance ($)', inEntry:'Entry Size (%)', inPay:'Payout (%)',
+  thDay:'Day', thStart:'Start', thEntry:'Entry', thTrades:'Trades', thPL:'Day P/L',
+  note:'Rule: when the TP or SL from Settings is reached, the remaining boxes for that day are locked (🔒).',
+  sTitle:'Settings', secLang:'App language', secSound:'Sound', soundOn:'Speak the result on Profit or Loss', soundTest:'Test',
+  soundHint:'If no voice is installed on the phone, a beep plays instead.',
+  secGoogle:'Google account', login:'Sign in with Google', logout:'Log out', cloudHint:'Sign in to keep your data saved in the cloud.',
+  notIn:'Not signed in', loggedAs:'Signed in as: ', loginLine:'✓ Signed in: ',
+  secName:'Your name', phName:'Type your name',
+  secTpSl:'TP & SL (daily, % of starting balance)', phEg:'e.g. 10',
+  tpSlHint:'Leave empty to use the profit/loss of one trade. When TP or SL is reached, remaining boxes are locked.',
+  secCount:'Entries per day', lblCount:'Number of entries (1 to 20)', phCount:'e.g. 3', countHint:'Each day row will show that many boxes.',
+  secBg:'Background colour', secTxt:'Text colour', bright:'Less / More', txtHint:'Cards, fields and boxes follow the background colour automatically.',
+  save:'Save', resetBtn:'Clear all trades', confirmReset:'Clear the results of all trades?',
+  noFb:'Firebase is not connected. Check your internet.', unauth:'In Firebase Console → Authentication → Settings → Authorized domains, add this site\'s domain.',
+  loginErr:'Login problem: ', notInMsg:'You are not signed in.', confirmOut:'Log out?', outOk:'Logged out!', errPre:'Problem: ',
+  hitTP:'TP hit', hitSL:'SL hit', space:'Space', ok:'Done', clear:'Clear',
+  profit:'Profit', loss:'Loss', spLeft:'You can take {n} more trade(s).', spAll:'All trades for today are done.',
+  spTp:'Take profit hit. Trading is closed for today.', spSl:'Stop loss hit. Trading is closed for today.',
+  secTime:'Clock country', devTime:'Phone time', shotBtn:'Download picture', shotOk:'Picture downloaded.', shotErr:'Could not create the picture.', copyBtn:'Copy result', copyOk:'Copied.', copyErr:'Could not copy.', pasteBtn:'Paste from clipboard', pasteOk:'Pasted.', pasteErr:'Could not paste or data not understood.', pastePrompt:'Paste start balance / entry / payout from clipboard (e.g. 20 5 92).',
+  secCur:'Currency', curHint:'Balances show in the currency you choose.', curNoRate:'Exchange rate not available.', usdEq:'USD equivalent',
+  secVoice:'Voice language', voiceAuto:'Same as app language', voiceNone:'no voice on phone', voiceHint:'Phone will speak in this language on Profit or Loss.',
+  gAuto:'Voice: auto', gFemale:'Voice: female', gMale:'Voice: male',
+  calcBtn:'Step calculator', calcTitle:'Step calculator', calcPay:'Payout (%)', calcSteps:'Number of steps (1-12)',
+  calcBase:'First entry', calcStep:'Step', calcEntry:'Entry', calcRisk:'Total risk', calcWin:'Profit if win',
+  calcWarn:'⚠️ In the red rows total risk exceeds your limit ({l}).',
+  calcNote:'Each step recovers earlier losses and leaves the same profit as the first trade.',
+  calcRiskIn:'Max risk (empty = balance)', calcRiskCur:'Currency', calcLimit:'Risk limit', calcSafe:'{n} step(s) within limit',
+  calcFirst:'First entry', calcAutoBtn:'Find first entry', calcNeed:'Enter a valid payout, steps and balance or risk limit.', calcTooSmall:'That many steps do not fit in this limit.',
+  kbSetTitle:'Keyboard settings', kbLangLbl:'Keyboard language', kbBgTitle:'Keyboard background', kbGallery:'From gallery', kbDefault:'Default', kbImgErr:'Could not save the picture.',
+  authUp:'Create account', authIn:'Log in', aName:'Name', aEmail:'Gmail', aPass:'Password', aGoogle:'Continue with Google', aSkip:'Continue without account',
+  aToIn:'Already have an account? Log in', aToUp:'New here? Create account', aFill:'Please fill in all fields.', aShort:'Password must be at least 6 characters.',
+  aExists:'This email is already registered.', aWrong:'Wrong email or password.', aBadMail:'Please enter a valid email.', aOff:'Email sign-up is not enabled yet.',
+  secSocial:'Community & support', support:'Support', supTitle:'Support', supTg:'Telegram', supWa:'WhatsApp', linkNone:'Link not added yet.',
+  mmTitle:'Money management', mmBal:'Current balance', mmEntry:'Entry per trade', mmTarget:'Daily target (TP)', mmLoss:'Daily max loss (SL)',
+  mmWorst:'If all {n} trades lose', mmRR:'Payout', spDayP:'Today total profit {a}', spDayL:'Today total loss {a}'
+ }
+};
+
+const LANGS = [['bn','বাংলা','bn-BD'],['en','English','en-US'],['hi','हिन्दी','hi-IN'],['ur','اردو','ur-PK'],['ne','नेपाली','ne-NP'],['si','සිංහල','si-LK'],['ta','தமிழ்','ta-IN'],['my','မြန်မာ','my-MM'],['th','ไทย','th-TH'],['zh','中文','zh-CN'],['fa','فارسی','fa-IR'],['ar','العربية','ar-AE']];
+const RTL = ['ur','fa','ar'];
+const COUNTRIES = [['BD','Asia/Dhaka'],['IN','Asia/Kolkata'],['PK','Asia/Karachi'],['NP','Asia/Kathmandu'],['BT','Asia/Thimphu'],['LK','Asia/Colombo'],['MV','Indian/Maldives'],['MM','Asia/Yangon'],['TH','Asia/Bangkok'],['CN','Asia/Shanghai'],['AF','Asia/Kabul'],['MY','Asia/Kuala_Lumpur'],['SG','Asia/Singapore'],['AE','Asia/Dubai'],['SA','Asia/Riyadh'],['QA','Asia/Qatar'],['KW','Asia/Kuwait'],['OM','Asia/Muscat']];
+
+function tl(lang, k) { const D = I18N[lang]; return (D && D[k]) || I18N.en[k] || I18N.bn[k] || k; }
+function t(k) { return tl(S.lang, k); }
+function esc(x) { return String(x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function locale() { const x = LANGS.find(l => l[0] === S.lang); return x ? x[2] : 'en-US'; }
+function countryName(code) { try { return new Intl.DisplayNames([locale()], {type: 'region'}).of(code) || code; } catch (e) { return code; } }
+function zoneOf(code) { const c = COUNTRIES.find(x => x[0] === code); return c ? c[1] : undefined; }
+
+function clockText() {
+  const now = new Date(), tz = zoneOf(S.country), loc = locale() + '-u-ca-gregory';
+  let tm, dt;
+  try {
+    tm = new Intl.DateTimeFormat(loc, {timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit'}).format(now);
+    dt = new Intl.DateTimeFormat(loc, {timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'}).format(now);
+  } catch (e) { tm = now.toLocaleTimeString(); dt = now.toLocaleDateString(); }
+  return {tm, dt, where: tz ? countryName(S.country) : t('devTime')};
+}
+function tickClock() {
+  const el = document.getElementById('clock');
+  if (!el || document.hidden) return;
+  const c = clockText();
+  el.innerHTML = '<span class="ico">' + SVG_ICONS.clock + '</span><b>' + esc(c.tm) + '</b><span>' + esc(c.dt) + '</span><span>· ' + esc(c.where) + '</span>';
+}
+function setCountry(c) {
+  S.country = c === 'DEVICE' ? '' : c;
+  persistLocal(); cloudSave(); tickClock();
+}
+function buildSelectors() {
+  const ls = document.getElementById('langSel'), cs = document.getElementById('ctrySel');
+  if (ls) {
+    ls.innerHTML = '';
+    LANGS.forEach(l => { const o = document.createElement('option'); o.value = l[0]; o.textContent = l[1]; ls.appendChild(o); });
+    ls.value = S.lang;
+  }
+  if (cs) {
+    cs.innerHTML = '';
+    const d = document.createElement('option'); d.value = 'DEVICE'; d.textContent = t('devTime'); cs.appendChild(d);
+    COUNTRIES.forEach(c => { const o = document.createElement('option'); o.value = c[0]; o.textContent = countryName(c[0]); cs.appendChild(o); });
+    cs.value = zoneOf(S.country) ? S.country : 'DEVICE';
+  }
+}
+function toBnDigits(n) { return String(n).replace(/[0-9]/g, d => '০১২৩৪৫৬৭৮৯'[d]); }
+function applyLang() {
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = t(e.dataset.i); });
+  document.querySelectorAll('[data-ph]').forEach(e => { e.placeholder = t(e.dataset.ph); });
+  applyIcons();
+  document.documentElement.lang = S.lang;
+  document.documentElement.dir = RTL.includes(S.lang) ? 'rtl' : 'ltr';
+  document.title = t('title') + ' - ATO';
+  buildSelectors();
+  buildCur();
+  buildVoice();
+  updateUser();
+  const l = document.querySelector('label[data-i="inStart"]');
+  if (l) l.textContent = t('inStart').replace('($)', '(' + curSym().trim() + ')');
+  if (typeof render === 'function') render();
+  tickClock();
+  if (kbEl) kbBuild();
+}
+function setLang(l) { S.lang = l; applyLang(); persistLocal(); cloudSave(); }
+
+let VOICES = [], AC = null, toastT = null;
+function loadVoices() { try { if ('speechSynthesis' in window) VOICES = speechSynthesis.getVoices() || []; } catch (e) {} }
+const FEMALE_HINT = /female|woman|zira|samantha|susan|hazel|heera|priya|neerja|swara|tessa|karen|moira|veena|kalpana|nabanita|tanishaa|fiona|victoria|ava|allison|google.*(bengali|hindi)/i;
+const MALE_HINT = /\bmale\b|\bman\b|david|mark|george|ravi|hemant|prabhat|pradeep|bashkar|daniel|alex|fred|rishi|jorge|james|tom\b/i;
+function pickVoice(l) {
+  const list = VOICES.filter(v => String(v.lang || '').toLowerCase().replace('_', '-').startsWith(l));
+  if (!list.length) return undefined;
+  const g = S.gender || '';
+  if (g) {
+    const want = g === 'female' ? FEMALE_HINT : MALE_HINT;
+    const other = g === 'female' ? MALE_HINT : FEMALE_HINT;
+    const exact = list.find(v => want.test(v.name) && !other.test(v.name));
+    if (exact) return exact;
+    const loose = list.find(v => want.test(v.name));
+    if (loose) return loose;
+  }
+  return list[0];
+}
+function genderPitch(v) {
+  const g = S.gender || '';
+  if (!g) return 1;
+  const isF = FEMALE_HINT.test(v.name) && !MALE_HINT.test(v.name);
+  const isM = MALE_HINT.test(v.name) && !FEMALE_HINT.test(v.name);
+  if (g === 'female') return isF ? 1.15 : 1.8;
+  return isM ? 0.9 : 0.6;
+}
+function speak(msg, l) {
+  try {
+    const v = pickVoice(l);
+    if (v && 'speechSynthesis' in window) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(msg);
+      u.voice = v; u.lang = v.lang; u.rate = 1; u.volume = 1; u.pitch = genderPitch(v);
+      speechSynthesis.speak(u);
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+function beep(win) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const now = AC.currentTime;
+    const seq = win ? [[660, 0], [880, 0.2]] : [[520, 0], [390, 0.22], [300, 0.44]];
+    seq.forEach(([f, dt]) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = win ? 'sine' : 'triangle';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, now + dt);
+      g.gain.exponentialRampToValueAtTime(0.6, now + dt + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.2);
+      o.connect(g); g.connect(AC.destination);
+      o.start(now + dt); o.stop(now + dt + 0.21);
+    });
+  } catch (e) {}
+}
+function toast(m) {
+  const e = document.getElementById('toast');
+  e.textContent = m; e.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => e.classList.remove('on'), 3800);
+}
+function amtText(n, lang) {
+  const x = LANGS.find(l => l[0] === lang), loc = x ? x[2] : 'en-US';
+  try { return new Intl.NumberFormat(loc, {style: 'currency', currency: S.cur || 'USD', currencyDisplay: 'name', maximumFractionDigits: 2}).format(Math.abs(n)); }
+  catch (e) { return f2(Math.abs(n)); }
+}
+const ADV = {
+ bn: {
+  SL: ['লস উঠাতে তাড়াহুড়ো করে ট্রেড নিলে ক্ষতি আরও বাড়ে। আজ থামুন, কাল পরিষ্কার মাথায় শুরু করুন।',
+       'আবেগে ট্রেড নিলে নিয়ম ভেঙে যায়। এখন ট্রেড নিলে লস বড় হতে পারে, তাই আজকের মতো বিশ্রাম নিন।',
+       'লস ট্রেডিংয়ের অংশ। এটা ফিরিয়ে আনতে জেদ করবেন না, ব্যালেন্স বাঁচান আর কালকের জন্য অপেক্ষা করুন।'],
+  TP: ['লাভ হয়েছে, কিন্তু লোভে আরও ট্রেড নিলে লাভ ফিরে যেতে পারে। আজ এখানেই থামুন।',
+       'আজকের লক্ষ্য পূরণ হয়েছে। নিয়ম মেনে থামাটাই ভালো ট্রেডারের কাজ।',
+       'টিপি ছুঁয়েছে, এখন আরও ট্রেড নিলে আজকের লাভ হারানোর ঝুঁকি থাকে। লাভটা ধরে রাখুন।']
+ },
+ en: {
+  SL: ['Rushing into trades to win the loss back usually makes it bigger. Stop for today and start fresh tomorrow.',
+       'Trading on emotion breaks your rules. Another trade now can deepen the loss, so rest for today.',
+       'Losses are part of trading. Do not chase it back, protect your balance and wait for tomorrow.'],
+  TP: ['You are in profit, but greed can give it back with more trades. Stop here for today.',
+       'Today\'s target is done. Stopping by the rules is what a good trader does.',
+       'Take profit is hit, and more trades now risk today\'s gain. Keep the profit.']
+ }
+};
+let advIdx = 0;
+function advice(lang, hit) {
+  const L = ADV[lang] || ADV.en;
+  return L && L[hit] ? L[hit][advIdx % L[hit].length] : '';
+}
+function compose(v, d, start, lang) {
+  const day = S.days[d], st = slotStates(day, start), inf = dayInfo(day, start);
+  const rem = day.t.filter(x => x === null).length;
+  const sep = ['bn', 'hi', 'ne'].includes(lang) ? '। ' : (lang === 'zh' ? '。' : '. ');
+  const res = tl(lang, v === 'W' ? 'profit' : 'loss');
+  const num = lang === 'bn' ? toBnDigits(rem) : rem;
+  const tradeAmt = v === 'W' ? inf.entry * inf.pay : inf.entry;
+  let pl = 0, taken = 0;
+  day.t.forEach(r => {
+    if (r === 'W') { pl += inf.entry * inf.pay; taken++; }
+    else if (r === 'L') { pl -= inf.entry; taken++; }
+  });
+  let out = res + ' ' + amtText(tradeAmt, lang) + sep;
+  if (taken > 1 && Math.abs(pl) > 0.004) out += tl(lang, pl > 0 ? 'spDayP' : 'spDayL').replace('{a}', amtText(pl, lang)) + sep;
+  if (st.closed) return out + tl(lang, st.hit === 'TP' ? 'spTp' : 'spSl') + ' ' + advice(lang, st.hit);
+  if (rem === 0) return out + tl(lang, 'spAll');
+  return out + tl(lang, 'spLeft').replace('{n}', num);
+}
+function say(shown, spoken, lang, win) {
+  toast(shown);
+  beep(win);
+  setTimeout(() => speak(spoken, lang), 450);
+}
+function speechLang() { const l = S.voice || S.lang; return pickVoice(l) ? l : 'en'; }
+function announce(v, d, start) {
+  advIdx = Math.floor(Math.random() * 3);
+  if (!S.sound) return;
+  const lang = speechLang();
+  say(compose(v, d, start, S.lang), compose(v, d, start, lang), lang, v === 'W');
+}
+function setSound(on) { S.sound = !!on; persistLocal(); cloudSave(); }
+function soundTest() {
+  if (!S.sound) return;
+  const lang = speechLang();
+  const mk = l => tl(l, 'profit') + (['bn','hi','ne'].includes(l) ? '। ' : '. ') + tl(l, 'spLeft').replace('{n}', l === 'bn' ? toBnDigits(2) : 2);
+  say(mk(S.lang), mk(lang), lang, true);
+}
+if ('speechSynthesis' in window) {
+  loadVoices();
+  try { speechSynthesis.onvoiceschanged = () => { loadVoices(); buildVoice(); }; } catch (e) {}
+}
+
+/* FIX: proper bgV/txV defaults */
+let S = {
+  start: 20, entry: 5, payout: 92, tp: '', sl: '', count: 3, name: '',
+  lang: 'bn', country: 'BD', sound: true, bgV: 50, txV: 50, bg: '#090b10', txt: '',
+  cur: 'USD', voice: '', gender: '',
+  days: Array.from({length: DAYS}, () => ({t: []}))
+};
+let auth = null, db = null, user = null, target = null;
+
+function cnt() {
+  const c = Math.floor(+S.count);
+  return Math.min(MAX_COUNT, Math.max(1, isNaN(c) ? 3 : c));
+}
+function dayInfo(day, start) {
+  const entry = start * S.entry / 100, pay = S.payout / 100;
+  const tpOn = S.tp !== '' && !isNaN(+S.tp) && +S.tp > 0;
+  const slOn = S.sl !== '' && !isNaN(+S.sl) && +S.sl > 0;
+  const tpAmt = tpOn ? start * (+S.tp / 100) : null;
+  const slAmt = slOn ? start * (+S.sl / 100) : null;
+  return {entry, pay, tpAmt, slAmt};
+}
+function normalize(day, start) {
+  const n = cnt();
+  while (day.t.length < n) day.t.push(null);
+  if (day.t.length > n) day.t.length = n;
+  const inf = dayInfo(day, start);
+  let pl = 0, closed = false;
+  for (let i = 0; i < n; i++) {
+    if (closed || (i > 0 && day.t[i-1] === null)) { day.t[i] = null; continue; }
+    const r = day.t[i];
+    if (r === 'W') pl += inf.entry * inf.pay;
+    else if (r === 'L') pl -= inf.entry;
+    if (inf.tpAmt !== null && pl >= inf.tpAmt - 1e-9) closed = true;
+    if (inf.slAmt !== null && -pl >= inf.slAmt - 1e-9) closed = true;
+  }
+}
+function slotStates(day, start) {
+  const n = cnt(), inf = dayInfo(day, start), out = [];
+  let pl = 0, closed = false, hit = '';
+  for (let i = 0; i < n; i++) {
+    const r = day.t[i];
+    if (closed && r === null) out.push('locked');
+    else if (i > 0 && day.t[i-1] === null) out.push('off');
+    else out.push('on');
+    if (r === 'W') pl += inf.entry * inf.pay;
+    else if (r === 'L') pl -= inf.entry;
+    if (inf.tpAmt !== null && pl >= inf.tpAmt - 1e-9) { closed = true; hit = 'TP'; }
+    if (inf.slAmt !== null && -pl >= inf.slAmt - 1e-9) { closed = true; hit = 'SL'; }
+  }
+  return {out, closed, hit};
+}
+
+/* FIX: robust load with days array repair */
+function ensureDays(src) {
+  const old = Array.isArray(src) ? src : [];
+  return Array.from({length: DAYS}, (_, i) => {
+    const d = old[i];
+    if (d && Array.isArray(d.t)) return {t: d.t.slice()};
+    if (d && Array.isArray(d)) return {t: d.slice()};
+    return {t: []};
+  });
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      Object.assign(S, parsed);
+      S.days = ensureDays(parsed.days);
+    }
+  } catch (e) {}
+  if (S.bgV === undefined || S.bgV === null) S.bgV = 50;
+  if (S.txV === undefined || S.txV === null) S.txV = 50;
+  if (!S.cur) S.cur = 'USD';
+  if (!S.lang) S.lang = 'bn';
+  S.days = ensureDays(S.days);
+}
+function persistLocal() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+}
+function save() { persistLocal(); cloudSave(); }
+let cloudT = null;
+function cloudSave() {
+  if (!db || !user) return;
+  clearTimeout(cloudT);
+  cloudT = setTimeout(async () => {
+    try { await db.collection('ato_trackers').doc(user.uid).set(JSON.parse(JSON.stringify(S))); } catch (e) { console.warn(e); }
+  }, 1200);
+}
+async function cloudLoad() {
+  if (!db || !user) return;
+  try {
+    const d = await db.collection('ato_trackers').doc(user.uid).get();
+    if (d.exists) {
+      const data = d.data();
+      Object.assign(S, data);
+      S.days = ensureDays(data.days);
+      persistLocal();
+      syncInputs(); render();
+    } else {
+      cloudSave();
+    }
+  } catch (e) { console.warn(e); }
+}
+
+/* FIX: proper money formatting - no TreeWalker / prototype hacks */
+const f2 = n => (Math.round(n * 100) / 100).toFixed(2);
+function curSym() {
+  try {
+    const p = new Intl.NumberFormat('en-US', {style: 'currency', currency: S.cur || 'USD', currencyDisplay: 'narrowSymbol'}).formatToParts(1).find(x => x.type === 'currency');
+    const s = p ? p.value : (S.cur || 'USD');
+    return /^[A-Za-z]+$/.test(s) ? s + ' ' : s;
+  } catch (e) { return '$'; }
+}
+function money(n, signed) {
+  const sym = curSym();
+  const abs = f2(Math.abs(n));
+  if (signed) {
+    if (n > 0) return '+' + sym + abs;
+    if (n < 0) return '-' + sym + abs;
+    return sym + abs;
+  }
+  return sym + abs;
+}
+
+function render() {
+  const body = document.getElementById('body');
+  body.innerHTML = '';
+  let bal = S.start, wins = 0, losses = 0;
+
+  S.days.forEach((day, d) => {
+    const start = bal;
+    normalize(day, start);
+    const inf = dayInfo(day, start);
+    const entry = inf.entry, pay = inf.pay;
+    const tp = inf.tpAmt !== null ? inf.tpAmt : entry * pay;
+    const sl = inf.slAmt !== null ? inf.slAmt : entry;
+    let pl = 0;
+    day.t.forEach(r => {
+      if (r === 'W') { pl += entry * pay; wins++; }
+      else if (r === 'L') { pl -= entry; losses++; }
+    });
+    bal += pl;
+
+    const st = slotStates(day, start);
+    const boxes = day.t.map((r, i) => {
+      const s2 = st.out[i];
+      const cls = r ? r : (s2 !== 'on' ? 'off' : '');
+      const txt = r ? r : (s2 === 'locked' ? '🔒' : '+');
+      return '<button class="box ' + cls + '" onclick="openPop(event,' + d + ',' + i + ')">' + txt + '</button>';
+    }).join('');
+    const badge = st.closed ? '<div class="hit ' + (st.hit === 'TP' ? 'g' : 'r') + '">' + t(st.hit === 'TP' ? 'hitTP' : 'hitSL') + '</div>' : '';
+    const plTxt = pl === 0 ? '-' : money(pl, true);
+    const plCls = pl > 0 ? 'g' : (pl < 0 ? 'r' : '');
+    body.insertAdjacentHTML('beforeend',
+      '<tr><td><strong>' + (d + 1) + '</strong></td><td>' + money(start) + '</td><td>' + money(entry) + '</td>' +
+      '<td class="tp">' + f2(tp) + '</td><td class="sl">-' + f2(sl) + '</td>' +
+      '<td><div class="boxes">' + boxes + '</div>' + badge + '</td>' +
+      '<td class="' + plCls + '"><strong>' + plTxt + '</strong></td></tr>');
+  });
+
+  const net = bal - S.start, total = wins + losses;
+  document.getElementById('sBal').textContent = money(bal);
+  const p = document.getElementById('sPL');
+  p.textContent = money(net, true);
+  p.className = net >= 0 ? 'g' : 'r';
+  document.getElementById('sWL').textContent = wins + ' / ' + losses;
+  document.getElementById('sWR').textContent = (total ? Math.round(wins / total * 100) : 0) + '%';
+  updUsd();
+  updMM();
+}
+
+function syncInputs() {
+  document.getElementById('inStart').value = S.start;
+  document.getElementById('inEntry').value = S.entry;
+  document.getElementById('inPay').value = S.payout;
+  document.getElementById('inTp').value = S.tp;
+  document.getElementById('inSl').value = S.sl;
+  document.getElementById('inCount').value = S.count;
+  document.getElementById('inName').value = S.name || '';
+  document.getElementById('soundChk').checked = S.sound !== false;
+  const gs = document.getElementById('genderSel'); if (gs) gs.value = S.gender || '';
+  applyTheme();
+  applyLang();
+}
+let inpT = null;
+function onInput() {
+  S.start = parseFloat(document.getElementById('inStart').value) || 0;
+  S.entry = parseFloat(document.getElementById('inEntry').value) || 0;
+  S.payout = parseFloat(document.getElementById('inPay').value) || 0;
+  clearTimeout(inpT);
+  inpT = setTimeout(() => { save(); render(); }, 250);
+}
+
+function dayStart(d) {
+  let bal = S.start;
+  for (let k = 0; k < d; k++) {
+    const day = S.days[k];
+    normalize(day, bal);
+    const inf = dayInfo(day, bal);
+    day.t.forEach(r => {
+      if (r === 'W') bal += inf.entry * inf.pay;
+      else if (r === 'L') bal -= inf.entry;
+    });
+  }
+  return bal;
+}
+function openPop(e, d, i) {
+  e.stopPropagation();
+  const st = slotStates(S.days[d], dayStart(d));
+  if (st.out[i] !== 'on') return;
+  const pop = document.getElementById('popup');
+  target = {d, i};
+  pop.classList.add('on');
+  const r = e.currentTarget.getBoundingClientRect();
+  let left = r.left + r.width / 2 - pop.offsetWidth / 2;
+  let top = r.top - pop.offsetHeight - 6;
+  left = Math.max(8, Math.min(left, window.innerWidth - pop.offsetWidth - 8));
+  if (top < 8) top = r.bottom + 6;
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+function closePop() { document.getElementById('popup').classList.remove('on'); target = null; }
+function setTrade(v) {
+  if (!target) return;
+  const d = target.d;
+  S.days[d].t[target.i] = v;
+  const start = dayStart(d);
+  normalize(S.days[d], start);
+  closePop(); save(); render();
+  if (v === 'W' || v === 'L') announce(v, d, start);
+}
+document.addEventListener('click', e => {
+  if (!document.getElementById('popup').contains(e.target)) closePop();
+});
+window.addEventListener('scroll', closePop, {capture: true, passive: true});
+
+function openSettings() { renderLinks(); document.getElementById('overlay').classList.add('on'); }
+function closeSettings() { kbClose(); document.getElementById('overlay').classList.remove('on'); }
+function shade(hex, amt) {
+  let h = String(hex).replace('#', '');
+  if (h.length === 3) h = h.split('').map(x => x + x).join('');
+  const n = parseInt(h, 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+  r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b);
+  return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function lum(hex) {
+  let h = String(hex).replace('#', '');
+  if (h.length === 3) h = h.split('').map(x => x + x).join('');
+  const n = parseInt(h, 16);
+  return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+}
+function v100(v) { const n = parseInt(v, 10); return isNaN(n) ? 50 : Math.max(1, Math.min(100, n)); }
+function applyTheme() {
+  const root = document.documentElement.style;
+  const bg = shade(S.bg || '#090b10', (v100(S.bgV) - 50) / 50 * 0.42);
+  const light = lum(bg) > 0.5;
+  root.setProperty('--bg', bg);
+  root.setProperty('--card', shade(bg, light ? -0.05 : 0.07));
+  root.setProperty('--line', shade(bg, light ? -0.18 : 0.16));
+  root.setProperty('--field', shade(bg, light ? 0.5 : -0.35));
+  root.setProperty('--head', shade(bg, light ? -0.09 : 0.11));
+  root.setProperty('--modal', shade(bg, light ? 0.1 : 0.03));
+  root.setProperty('--panel', shade(bg, light ? -0.04 : 0.08));
+  const tx = shade(S.txt || (light ? '#111111' : '#ffffff'), (v100(S.txV) - 50) / 50 * 0.6);
+  root.setProperty('--text', tx);
+  root.setProperty('--muted', shade(tx, light ? 0.45 : -0.4));
+  document.body.style.background = bg;
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.setAttribute('content', bg);
+  const b1 = document.getElementById('bgLv'), b2 = document.getElementById('txLv');
+  const r1 = document.getElementById('bgRange'), r2 = document.getElementById('txRange');
+  if (b1) b1.textContent = v100(S.bgV);
+  if (b2) b2.textContent = v100(S.txV);
+  if (r1) r1.value = v100(S.bgV);
+  if (r2) r2.value = v100(S.txV);
+}
+function persistTheme() { applyTheme(); persistLocal(); cloudSave(); }
+function setBg(c) { S.bg = c; S.txt = ''; S.bgV = 50; S.txV = 50; persistTheme(); }
+function setTxt(c) { S.txt = c; S.txV = 50; persistTheme(); }
+function adjBg(d) { S.bgV = v100(v100(S.bgV) + d); persistTheme(); }
+function setBgV(v) { S.bgV = v100(v); persistTheme(); }
+function adjTxt(d) { S.txV = v100(v100(S.txV) + d); persistTheme(); }
+function setTxV(v) { S.txV = v100(v); persistTheme(); }
+function saveSettings() {
+  S.tp = document.getElementById('inTp').value.trim();
+  S.sl = document.getElementById('inSl').value.trim();
+  S.name = document.getElementById('inName').value.trim();
+  updateUser();
+  let c = Math.floor(parseFloat(document.getElementById('inCount').value));
+  if (isNaN(c)) c = S.count || 3;
+  S.count = Math.min(MAX_COUNT, Math.max(1, c));
+  document.getElementById('inCount').value = S.count;
+  kbClose(); save(); render(); closeSettings();
+}
+function resetAll() {
+  if (!confirm(t('confirmReset'))) return;
+  S.days.forEach(d => d.t = []);
+  save(); render();
+}
+
+let neonT0 = performance.now(), neonRun = false, neonLast = 0;
+function fitNeon() {
+  const el = document.getElementById('neonName'), box = document.getElementById('neonBox');
+  if (!el || !box.clientWidth) return;
+  const avail = box.clientWidth - 24;
+  el.style.fontSize = '44px';
+  if (el.offsetWidth > avail) el.style.fontSize = Math.max(14, Math.floor(44 * avail / el.offsetWidth)) + 'px';
+}
+function paintNeon(now) {
+  requestAnimationFrame(paintNeon);
+  if (document.hidden) return;
+  if (now - neonLast < 50) return;
+  neonLast = now;
+  const els = document.querySelectorAll('#neonName .nl, #userLine .nl:not(.nlp), #splash .nl, #authLogo .nl');
+  const sec = (now - neonT0) / 1000;
+  for (let i = 0; i < els.length; i++) {
+    const hue = ((sec * 60 + i * 38) % 360).toFixed(0);
+    const st = els[i].style;
+    st.setProperty('--nc', 'hsl(' + hue + ',100%,60%)');
+    st.setProperty('--nf', 'hsla(' + hue + ',100%,60%,.16)');
+  }
+}
+function updateNeon() {
+  const el = document.getElementById('neonName');
+  if (!el) return;
+  const txt = (S.name || '').trim().toUpperCase() || 'ATO TRADER';
+  el.innerHTML = '';
+  Array.from(txt).forEach(ch => {
+    const s = document.createElement('span');
+    s.className = 'nl';
+    s.textContent = ch === ' ' ? '\u00A0' : ch;
+    el.appendChild(s);
+  });
+  fitNeon();
+  if (!neonRun) { neonRun = true; requestAnimationFrame(paintNeon); }
+}
+window.addEventListener('resize', fitNeon);
+
+function neonLine(el, prefix, name) {
+  el.innerHTML = '';
+  const p = document.createElement('span');
+  p.className = 'nl nlp';
+  p.textContent = prefix;
+  el.appendChild(p);
+  Array.from(String(name)).forEach(ch => {
+    const s = document.createElement('span');
+    s.className = 'nl';
+    s.textContent = ch === ' ' ? '\u00A0' : ch;
+    el.appendChild(s);
+  });
+}
+function updateUser() {
+  updateNeon();
+  const line = document.getElementById('userLine');
+  const info = document.getElementById('acctInfo');
+  const bi = document.getElementById('btnLogin'), bo = document.getElementById('btnLogout');
+  const nm = (S.name || '').trim();
+  if (user) {
+    neonLine(line, t('loginLine'), nm || user.displayName || user.email);
+    if (info) info.textContent = t('loggedAs') + (user.email || user.displayName);
+    if (bi) bi.style.opacity = '.4';
+    if (bo) bo.style.opacity = '1';
+  } else {
+    if (nm) neonLine(line, '👤 ', nm); else line.textContent = t('notIn');
+    if (info) info.textContent = t('notIn');
+    if (bi) bi.style.opacity = '1';
+    if (bo) bo.style.opacity = '.4';
+  }
+}
+function initFirebase() {
+  try {
+    if (typeof firebase === 'undefined') return;
+    firebase.initializeApp(FIREBASE_CONFIG);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    auth.onAuthStateChanged(u => {
+      user = u; authChecked = true; updateUser();
+      if (u) { cloudLoad(); onUserIn(u); hideAuth(); }
+      else showAuthIfNeeded();
+    });
+    loadLinks();
+  } catch (e) { console.warn(e); }
+}
+async function googleLogin() {
+  if (!auth) { alert(t('noFb')); return; }
+  try {
+    await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+  } catch (e) {
+    if (e.code === 'auth/unauthorized-domain') alert(t('unauth'));
+    else alert(t('loginErr') + e.message);
+  }
+}
+async function googleLogout() {
+  if (!user) { alert(t('notInMsg')); return; }
+  if (confirm(t('confirmOut'))) {
+    try { await auth.signOut(); alert(t('outOk')); } catch (e) { alert(t('errPre') + e.message); }
+  }
+}
+
+const KB_EN = [['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m']];
+const KB_BN = [
+  ['অ','আ','ই','ঈ','উ','ঊ','ঋ','এ','ঐ','ও','ঔ'],
+  ['া','ি','ী','ু','ূ','ৃ','ে','ৈ','ো','ৌ','ং','ঃ','ঁ','্'],
+  ['ক','খ','গ','ঘ','ঙ','চ','ছ','জ','ঝ','ঞ'],
+  ['ট','ঠ','ড','ঢ','ণ','ত','থ','দ','ধ','ন'],
+  ['প','ফ','ব','ভ','ম','য','র','ল','শ','ষ'],
+  ['স','হ','\u09DC','\u09DD','\u09DF','ৎ','।']
+];
+const DEV = [
+  ['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ'],
+  ['ा','ि','ी','ु','ू','ृ','े','ै','ो','ौ','ं','ः','ँ','्'],
+  ['क','ख','ग','घ','ङ','च','छ','ज','झ','ञ'],
+  ['ट','ठ','ड','ढ','ण','त','थ','द','ध','न'],
+  ['प','फ','ब','भ','म','य','र','ल','व','श'],
+  ['ष','स','ह','ळ','क्ष','त्र','ज्ञ','।']
+];
+const KB_LAYOUTS = {
+  bn: KB_BN, hi: DEV, ne: DEV,
+  ur: [['ا','آ','ب','پ','ت','ٹ','ث','ج','چ','ح','خ'],['د','ڈ','ذ','ر','ڑ','ز','ژ','س','ش','ص','ض'],['ط','ظ','ع','غ','ف','ق','ک','گ','ل','م'],['ن','ں','و','ہ','ھ','ء','ی','ے','ۓ','۔','،']],
+  fa: [['ا','آ','ب','پ','ت','ث','ج','چ','ح','خ'],['د','ذ','ر','ز','ژ','س','ش','ص','ض','ط'],['ظ','ع','غ','ف','ق','ک','گ','ل','م','ن'],['و','ه','ی','ء','ئ','ؤ','،','؟']],
+  ar: [['ا','أ','إ','آ','ب','ت','ث','ج','ح','خ'],['د','ذ','ر','ز','س','ش','ص','ض','ط','ظ'],['ع','غ','ف','ق','ك','ل','م','ن','ه','و'],['ي','ى','ء','ئ','ؤ','ة','،','؟']],
+  si: [['අ','ආ','ඇ','ඈ','ඉ','ඊ','උ','ඌ'],['ඍ','එ','ඒ','ඓ','ඔ','ඕ','ඖ'],['ා','ැ','ෑ','ි','ී','ු','ූ','ෘ','ෙ','ේ','ෛ'],['ො','ෝ','ෞ','ං','ඃ','්'],['ක','ඛ','ග','ඝ','ඞ','ච','ඡ','ජ','ඣ','ඤ'],['ට','ඨ','ඩ','ඪ','ණ','ත','ථ','ද','ධ','න'],['ප','ඵ','බ','භ','ම','ය','ර','ල','ව','ශ'],['ෂ','ස','හ','ළ','ෆ','.']],
+  ta: [['அ','ஆ','இ','ஈ','உ','ஊ','எ','ஏ','ஐ','ஒ','ஓ','ஔ'],['ா','ி','ீ','ு','ூ','ெ','ே','ை','ொ','ோ','ௌ','்'],['க','ங','ச','ஞ','ட','ண','த','ந','ப','ம'],['ய','ர','ல','வ','ழ','ள','ற','ன','ஜ','ஷ'],['ஸ','ஹ','க்ஷ','ஃ']],
+  my: [['က','ခ','ဂ','ဃ','င','စ','ဆ','ဇ','ဈ','ည'],['ဋ','ဌ','ဍ','ဎ','ဏ','တ','ထ','ဒ','ဓ','န'],['ပ','ဖ','ဗ','ဘ','မ','ယ','ရ','လ','ဝ','သ'],['ဟ','ဠ','အ','ဥ','ဦ','ဧ','ဩ','ဪ'],['ာ','ါ','ိ','ီ','ု','ူ','ေ','ဲ','ံ','့','း'],['်','ျ','ြ','ွ','ှ','၊','။']],
+  th: [['ก','ข','ฃ','ค','ฅ','ฆ','ง','จ','ฉ','ช','ซ'],['ฌ','ญ','ฎ','ฏ','ฐ','ฑ','ฒ','ณ','ด','ต','ถ'],['ท','ธ','น','บ','ป','ผ','ฝ','พ','ฟ','ภ','ม'],['ย','ร','ล','ว','ศ','ษ','ส','ห','ฬ','อ','ฮ'],['ะ','า','ำ','ิ','ี','ึ','ื','ุ','ู','เ','แ'],['โ','ไ','ใ','็','่','้','๊','๋','์','ๆ']],
+  zh: [['我','你','他','的','是','不','了','在','有','人'],['这','中','大','来','上','国','个','到','说','们'],['为','子','和','地','出','道','也','时','年','得'],['就','那','要','下','以','生','会','自','着','去'],['之','过','家','学','对','可','她','里','后','能'],['多','好','看','买','卖','赢','亏','盈','止','损'],['资','金','。','，','？','！']]
+};
+const KB_MARKS = new Set(['া','ি','ী','ু','ূ','ৃ','ে','ৈ','ো','ৌ','ং','ঃ','ঁ','্',
+ 'ा','ि','ी','ु','ू','ृ','े','ै','ो','ौ','ं','ः','ँ','्',
+ 'ා','ැ','ෑ','ි','ී','ු','ූ','ෘ','ෙ','ේ','ෛ','ො','ෝ','ෞ','ං','ඃ','්',
+ 'ா','ி','ீ','ு','ூ','ெ','ே','ை','ொ','ோ','ௌ','்',
+ 'ာ','ါ','ိ','ီ','ု','ူ','ေ','ဲ','ံ','့','း','်','ျ','ြ','ွ','ှ',
+ 'ิ','ี','ึ','ื','ุ','ู','็','่','้','๊','๋','์']);
+let kbEl = null, kbLang = 'en', kbShift = false, kbList = false;
+
+function kbKey(label, act, val, cls) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'k ' + (cls || '');
+  b.textContent = label;
+  b.dataset.act = act;
+  if (val !== undefined) b.dataset.v = val;
+  return b;
+}
+function kbRow(keys) {
+  const r = document.createElement('div');
+  r.className = 'kr';
+  keys.forEach(k => r.appendChild(k));
+  return r;
+}
+function kbLangName() { const x = LANGS.find(l => l[0] === kbLang); return x ? x[1] : kbLang; }
+function kbBuild() {
+  const body = document.getElementById('kbdBody');
+  body.innerHTML = '';
+  const mode = kbEl ? kbEl.dataset.kb : 'num';
+  if (mode !== 'num' && kbList) {
+    const grid = document.createElement('div');
+    grid.className = 'klist';
+    LANGS.forEach(l => grid.appendChild(kbKey(l[1], 'pick', l[0], l[0] === kbLang ? 'on2' : '')));
+    body.appendChild(grid);
+    body.appendChild(kbRow([kbKey('✕', 'lang', '', 'fn')]));
+    return;
+  }
+  if (mode === 'num') {
+    [['1','2','3'],['4','5','6'],['7','8','9']].forEach(r =>
+      body.appendChild(kbRow(r.map(n => kbKey(n, 'ch', n, 'big')))));
+    body.appendChild(kbRow([kbKey('.', 'ch', '.', 'big'), kbKey('0', 'ch', '0', 'big'), kbKey('⌫', 'back', '', 'big fn')]));
+    body.appendChild(kbRow([kbKey(t('clear'), 'clear', '', 'fn'), kbKey('📋', 'paste', '', 'fn'), kbKey(t('ok'), 'done', '', 'ok')]));
+    return;
+  }
+  body.appendChild(kbRow(['1','2','3','4','5','6','7','8','9','0'].map(n => kbKey(n, 'ch', n))));
+  if (kbLang === 'en') {
+    KB_EN.forEach((row, ri) => {
+      let keys = row.map(c => { const v = kbShift ? c.toUpperCase() : c; return kbKey(v, 'ch', v); });
+      if (ri === 2) keys = [kbKey('⇧', 'shift', '', 'fn' + (kbShift ? ' on2' : ''))].concat(keys, [kbKey('⌫', 'back', '', 'fn')]);
+      body.appendChild(kbRow(keys));
+    });
+  } else {
+    (KB_LAYOUTS[kbLang] || KB_BN).forEach(row => body.appendChild(kbRow(row.map(c =>
+      kbKey(KB_MARKS.has(c) ? '\u25CC' + c : c, 'ch', c)))));
+  }
+  const bottom = [kbKey('🌐 ' + kbLangName(), 'lang', '', 'fn'), kbKey(t('space'), 'ch', ' ', 'sp fn')];
+  if (kbLang !== 'en') bottom.push(kbKey('⌫', 'back', '', 'fn'));
+  bottom.push(kbKey('@', 'ch', '@', ''), kbKey('.', 'ch', '.', ''), kbKey(t('ok'), 'done', '', 'ok'));
+  body.appendChild(kbRow(bottom));
+}
+function kbMeasure() {
+  const h = document.getElementById('kbd').offsetHeight;
+  document.documentElement.style.setProperty('--kbh', h + 'px');
+  document.body.classList.add('kb-open');
+}
+function kbOpen(el) {
+  kbList = false;
+  document.querySelectorAll('.kb.act').forEach(x => x.classList.remove('act'));
+  kbEl = el;
+  el.classList.add('act');
+  kbBuild();
+  document.getElementById('kbd').classList.add('on');
+  kbMeasure();
+  setTimeout(() => { try { el.scrollIntoView({block: 'center'}); } catch (e) {} }, 60);
+}
+function kbClose() {
+  if (typeof kbSetClose === 'function') kbSetClose();
+  document.querySelectorAll('.kb.act').forEach(x => x.classList.remove('act'));
+  kbEl = null;
+  const k = document.getElementById('kbd');
+  if (k) k.classList.remove('on');
+  document.body.classList.remove('kb-open');
+  document.documentElement.style.setProperty('--kbh', '0px');
+}
+function kbFire() { if (kbEl) kbEl.dispatchEvent(new Event('input', {bubbles: true})); }
+function kbType(v) {
+  if (!kbEl) return;
+  let val = kbEl.value;
+  if (kbEl.dataset.kb === 'num') {
+    if (v === '.') {
+      if (val.includes('.')) return;
+      if (val === '') v = '0.';
+    }
+    if (val.length >= 10) return;
+  } else if (Array.from(val).length >= 30) return;
+  kbEl.value = val + v;
+  if (kbShift && kbLang === 'en') { kbShift = false; kbBuild(); }
+  kbFire();
+}
+function kbBack() {
+  if (!kbEl) return;
+  const a = Array.from(kbEl.value);
+  a.pop();
+  kbEl.value = a.join('');
+  kbFire();
+}
+function keyGlow(e) {
+  const b = e.target.closest && e.target.closest('button.k');
+  if (!b) return;
+  b.classList.remove('rgbhit');
+  void b.offsetWidth;
+  b.classList.add('rgbhit');
+}
+document.getElementById('kbd').addEventListener('pointerdown', keyGlow, {passive: true});
+document.getElementById('kbd').addEventListener('animationend', e => {
+  if (e.target.classList && e.target.classList.contains('rgbhit')) e.target.classList.remove('rgbhit');
+});
+document.getElementById('kbd').addEventListener('click', e => {
+  const b = e.target.closest('button.k');
+  if (!b || !kbEl) return;
+  e.stopPropagation();
+  const act = b.dataset.act;
+  if (act === 'ch') kbType(b.dataset.v);
+  else if (act === 'back') kbBack();
+  else if (act === 'clear') { kbEl.value = ''; kbFire(); }
+  else if (act === 'shift') { kbShift = !kbShift; kbBuild(); }
+  else if (act === 'lang') { kbList = !kbList; kbBuild(); kbMeasure(); }
+  else if (act === 'pick') { kbList = false; kbPickLang(b.dataset.v); }
+  else if (act === 'paste') {
+    (async () => {
+      let text = await readClipboard();
+      if (text == null) text = prompt(t('pastePrompt'));
+      if (!text) return;
+      const nums = String(text).replace(/,/g, ' ').match(/-?\d+(?:\.\d+)?/g);
+      if (!nums || !nums.length) { toast(t('pasteErr')); return; }
+      if (!kbEl) return;
+      kbEl.value = nums[0];
+      kbFire();
+      toast(t('pasteOk'));
+    })();
+  }
+  else if (act === 'done') kbClose();
+});
+document.addEventListener('click', e => {
+  const tg = e.target;
+  if (tg.classList && tg.classList.contains('kb')) { e.stopPropagation(); kbOpen(tg); return; }
+  if (!tg.closest('#kbd') && !tg.closest('#kbSet')) kbClose();
+}, true);
+function kbPickLang(v) { kbLang = v; S.kbLang = v; kbShift = false; save(); kbBuild(); kbMeasure(); }
+
+const KB_PRESETS = [
+  'linear-gradient(135deg,#1a1a2e,#16213e,#0f3460)',
+  'linear-gradient(135deg,#0f2027,#203a43,#2c5364)',
+  'linear-gradient(135deg,#232526,#414345)',
+  'linear-gradient(135deg,#42275a,#734b6d)',
+  'linear-gradient(135deg,#134e5e,#71b280)',
+  'linear-gradient(135deg,#8e2de2,#4a00e0)',
+  'linear-gradient(135deg,#cb2d3e,#ef473a)',
+  'linear-gradient(135deg,#000000,#434343)',
+  '#000000', '#0b1530'
+];
+function applyKbBg() {
+  const k = document.getElementById('kbd'); if (!k) return;
+  const v = S.kbBg || '';
+  k.classList.remove('img'); k.style.background = '';
+  if (v.startsWith('p')) {
+    const g = KB_PRESETS[+v.slice(1)];
+    if (g) { k.style.background = g; k.classList.add('img'); }
+  } else if (v === 'img') {
+    let d = null; try { d = localStorage.getItem('ato_kbimg'); } catch (e) {}
+    if (d) {
+      k.style.background = 'linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url(' + d + ') center/cover no-repeat';
+      k.classList.add('img');
+    }
+  }
+}
+function kbBuildSet() {
+  const ls = document.getElementById('kbLangSel'); ls.innerHTML = '';
+  LANGS.forEach(l => { const o = document.createElement('option'); o.value = l[0]; o.textContent = l[1]; ls.appendChild(o); });
+  ls.value = kbLang;
+  const sw = document.getElementById('kbSw'); sw.innerHTML = '';
+  KB_PRESETS.forEach((g, i) => {
+    const d = document.createElement('div');
+    d.style.background = g;
+    if (S.kbBg === 'p' + i) d.className = 'cur';
+    d.onclick = () => kbPickBg('p' + i);
+    sw.appendChild(d);
+  });
+}
+function kbSetToggle() {
+  const p = document.getElementById('kbSet');
+  p.classList.toggle('on');
+  if (p.classList.contains('on')) { kbBuildSet(); applyIcons(p); }
+}
+function kbSetClose() { const p = document.getElementById('kbSet'); if (p) p.classList.remove('on'); }
+function kbPickBg(v) { S.kbBg = v; save(); applyKbBg(); kbBuildSet(); }
+function kbFileChosen(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const sc = Math.min(1, 900 / im.width), cv = document.createElement('canvas');
+        cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        localStorage.setItem('ato_kbimg', cv.toDataURL('image/jpeg', 0.72));
+        S.kbBg = 'img'; save(); applyKbBg(); kbBuildSet();
+      } catch (e) { toast(t('kbImgErr')); }
+    };
+    im.onerror = () => toast(t('kbImgErr'));
+    im.src = fr.result;
+  };
+  fr.readAsDataURL(f);
+  inp.value = '';
+}
+function kbInit() {
+  if (S.kbLang && LANGS.some(l => l[0] === S.kbLang)) kbLang = S.kbLang;
+  applyKbBg();
+}
+
+function rr(c, x, y, w, h, r, fill, stroke) {
+  c.beginPath();
+  c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1; c.stroke(); }
+}
+
+async function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+async function readClipboard() {
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      return await navigator.clipboard.readText();
+    }
+  } catch (e) {}
+  return null;
+}
+function buildResultText() {
+  let bal = S.start, wins = 0, losses = 0;
+  const lines = [];
+  lines.push(t('title'));
+  const nm = (S.name || '').trim();
+  if (nm) lines.push(nm);
+  const ck = clockText();
+  lines.push(ck.tm + ' · ' + ck.dt + ' · ' + ck.where);
+  lines.push('');
+  S.days.forEach((day, d) => {
+    const start = bal;
+    normalize(day, start);
+    const inf = dayInfo(day, start);
+    let pl = 0;
+    const marks = [];
+    day.t.forEach(r => {
+      if (r === 'W') { pl += inf.entry * inf.pay; wins++; marks.push('W'); }
+      else if (r === 'L') { pl -= inf.entry; losses++; marks.push('L'); }
+      else marks.push('-');
+    });
+    bal += pl;
+    if (marks.some(m => m !== '-')) {
+      lines.push((d + 1) + ') ' + money(start) + ' → ' + money(pl, true) + '  [' + marks.join(' ') + ']');
+    }
+  });
+  const net = bal - S.start, total = wins + losses;
+  lines.push('');
+  lines.push(t('lblBal') + ': ' + money(bal));
+  lines.push(t('lblPL') + ': ' + money(net, true));
+  lines.push(t('lblWL') + ': ' + wins + ' / ' + losses);
+  lines.push(t('lblWR') + ': ' + (total ? Math.round(wins / total * 100) : 0) + '%');
+  lines.push('');
+  lines.push('ATO Tracker');
+  return lines.join('\n');
+}
+async function copyResult() {
+  const text = buildResultText();
+  const ok = await copyToClipboard(text);
+  toast(ok ? t('copyOk') : t('copyErr'));
+}
+async function pasteImport() {
+  let text = await readClipboard();
+  if (text == null) {
+    text = prompt(t('pastePrompt') + '\n\n(Chrome/HTTPS না থাকলে এখানে পেস্ট করুন)');
+  }
+  if (!text || !String(text).trim()) { toast(t('pasteErr')); return; }
+  const nums = String(text).replace(/,/g, ' ').match(/-?\\d+(?:\\.\\d+)?/g);
+  if (!nums || !nums.length) { toast(t('pasteErr')); return; }
+  const a = parseFloat(nums[0]);
+  if (!(a >= 0)) { toast(t('pasteErr')); return; }
+  S.start = a;
+  if (nums[1] !== undefined) {
+    const e = parseFloat(nums[1]);
+    if (e >= 0) S.entry = e;
+  }
+  if (nums[2] !== undefined) {
+    const p = parseFloat(nums[2]);
+    if (p >= 0) S.payout = p;
+  }
+  document.getElementById('inStart').value = S.start;
+  document.getElementById('inEntry').value = S.entry;
+  document.getElementById('inPay').value = S.payout;
+  save(); render();
+  toast(t('pasteOk'));
+}
+
+function downloadShot() {
+  try {
+    const cs = getComputedStyle(document.documentElement);
+    const V = n => cs.getPropertyValue(n).trim() || '#000000';
+    const n = cnt(), pay = S.payout / 100;
+    let bal = S.start, wins = 0, losses = 0;
+    const rows = [];
+    S.days.forEach((day, i) => {
+      const start = bal;
+      normalize(day, start);
+      const inf = dayInfo(day, start);
+      const entry = inf.entry;
+      const tp = inf.tpAmt !== null ? inf.tpAmt : entry * pay;
+      const sl = inf.slAmt !== null ? inf.slAmt : entry;
+      let pl = 0;
+      day.t.forEach(r => {
+        if (r === 'W') { pl += entry * pay; wins++; }
+        else if (r === 'L') { pl -= entry; losses++; }
+      });
+      bal += pl;
+      rows.push({d: i + 1, start, entry, tp, sl, t: day.t.slice(), pl, st: slotStates(day, start)});
+    });
+    const net = bal - S.start, tot = wins + losses, wr = tot ? Math.round(wins / tot * 100) : 0;
+    const cols = [56, 96, 96, 96, 96, Math.max(120, n * 30 + 16), 112];
+    const W = cols.reduce((a, b) => a + b, 0) + 40;
+    const rowH = 38, headY = 168, H = headY + 34 + rows.length * rowH + 46, sc = 2;
+    const cv = document.createElement('canvas');
+    cv.width = W * sc; cv.height = H * sc;
+    const c = cv.getContext('2d');
+    c.scale(sc, sc);
+    const FF = '"Segoe UI", system-ui, -apple-system, Roboto, sans-serif';
+    const sym = curSym();
+    c.textBaseline = 'middle';
+    c.fillStyle = V('--bg'); c.fillRect(0, 0, W, H);
+    c.textAlign = 'left'; c.fillStyle = V('--text'); c.font = '700 22px ' + FF;
+    c.fillText(t('title'), 20, 28);
+    const nm = (S.name || '').trim(), ck = clockText();
+    c.fillStyle = V('--muted'); c.font = '400 13px ' + FF;
+    c.fillText((nm ? nm + '  ·  ' : '') + ck.tm + '  ·  ' + ck.dt + '  ·  ' + ck.where, 20, 54);
+    const stats = [[t('lblBal'), money(bal), V('--text')],
+                   [t('lblPL'), money(net, true), net >= 0 ? '#00e676' : '#ff1744'],
+                   [t('lblWL'), wins + ' / ' + losses, V('--text')],
+                   [t('lblWR'), wr + '%', V('--text')]];
+    const cw = (W - 40 - 30) / 4;
+    stats.forEach((q, i) => {
+      const x = 20 + i * (cw + 10);
+      rr(c, x, 76, cw, 70, 10, V('--card'), V('--line'));
+      c.textAlign = 'center';
+      c.fillStyle = V('--muted'); c.font = '400 12px ' + FF; c.fillText(q[0], x + cw / 2, 98);
+      c.fillStyle = q[2]; c.font = '700 18px ' + FF; c.fillText(q[1], x + cw / 2, 125);
+    });
+    const heads = [t('thDay'), t('thStart'), t('thEntry'), 'TP', 'SL', t('thTrades'), t('thPL')];
+    c.fillStyle = V('--head'); c.fillRect(20, headY, W - 40, 34);
+    let x0 = 20;
+    c.textAlign = 'center'; c.font = '600 12px ' + FF; c.fillStyle = V('--muted');
+    heads.forEach((h, i) => { c.fillText(h, x0 + cols[i] / 2, headY + 17); x0 += cols[i]; });
+    rows.forEach((r, ri) => {
+      const y = headY + 34 + ri * rowH;
+      c.fillStyle = ri % 2 ? V('--bg') : V('--card'); c.fillRect(20, y, W - 40, rowH);
+      let x = 20;
+      const cells = [String(r.d), money(r.start), money(r.entry), f2(r.tp), '-' + f2(r.sl)];
+      cells.forEach((tx, i) => {
+        c.font = (i === 0 ? '700 ' : '400 ') + '13px ' + FF;
+        c.fillStyle = i === 3 ? '#00e676' : (i === 4 ? '#ff1744' : V('--text'));
+        c.fillText(tx, x + cols[i] / 2, y + rowH / 2);
+        x += cols[i];
+      });
+      const bw = n * 30 - 6, bx = x + (cols[5] - bw) / 2;
+      r.t.forEach((v, i) => {
+        const px = bx + i * 30;
+        const fill = v === 'W' ? '#00e676' : (v === 'L' ? '#ff1744' : V('--field'));
+        rr(c, px, y + 7, 24, 24, 5, fill, v ? null : V('--line'));
+        c.font = '700 12px ' + FF;
+        c.fillStyle = v === 'W' ? '#000000' : (v === 'L' ? '#ffffff' : V('--muted'));
+        c.fillText(v ? v : (r.st.out[i] === 'locked' ? 'L' : ''), px + 12, y + 19);
+      });
+      x += cols[5];
+      c.font = '700 13px ' + FF;
+      c.fillStyle = r.pl > 0 ? '#00e676' : (r.pl < 0 ? '#ff1744' : V('--muted'));
+      c.fillText(r.pl === 0 ? '-' : money(r.pl, true), x + cols[6] / 2, y + rowH / 2);
+    });
+    c.fillStyle = V('--muted'); c.font = '400 11px ' + FF; c.textAlign = 'center';
+    c.fillText('ATO Tracker', W / 2, H - 20);
+    cv.toBlob(blob => {
+      if (!blob) { toast(t('shotErr')); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ATO-tracker-' + new Date().toISOString().slice(0, 10) + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast(t('shotOk'));
+    }, 'image/png');
+  } catch (e) { console.warn(e); toast(t('shotErr')); }
+}
+
+const RATE_KEY = 'ato_rates_v1';
+let RATES = null;
+try { RATES = JSON.parse(localStorage.getItem(RATE_KEY)); } catch (e) {}
+const FALLBACK_CUR = ['USD','BDT','INR','PKR','NPR','LKR','EUR','GBP','AED','SAR','QAR','KWD','OMR','MYR','SGD','THB','CNY','JPY','KRW','IDR','PHP','VND','TRY','EGP','NGN','ZAR','KES','BRL','MXN','CAD','AUD','NZD','CHF','RUB'];
+function rateOf(c) { if (c === 'USD') return 1; return RATES && RATES.r && RATES.r[c] ? RATES.r[c] : null; }
+function curName(c) { try { return new Intl.DisplayNames([locale()], {type: 'currency'}).of(c) || c; } catch (e) { return c; } }
+function buildCur() {
+  const sel = document.getElementById('curSel'); if (!sel) return;
+  const cur = S.cur || 'USD';
+  const list = (RATES && RATES.r ? Object.keys(RATES.r) : FALLBACK_CUR).slice();
+  if (!list.includes(cur)) list.push(cur);
+  list.sort();
+  sel.innerHTML = '';
+  list.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c + ' — ' + curName(c); sel.appendChild(o); });
+  sel.value = cur;
+}
+function updUsd() {
+  const u = document.getElementById('usdLine'); if (!u) return;
+  const c = S.cur || 'USD', r = rateOf(c);
+  if (c === 'USD' || !r) { u.textContent = ''; return; }
+  const bal = dayStart(DAYS), usd = bal / r, net = (bal - S.start) / r;
+  u.textContent = t('usdEq') + ': $' + usd.toFixed(2) + ' (' + (net >= 0 ? '+' : '-') + '$' + Math.abs(net).toFixed(2) + ')  ·  1 USD = ' + r.toFixed(r < 10 ? 4 : 2) + ' ' + c;
+}
+function setCurrency(c) {
+  const old = S.cur || 'USD', ro = rateOf(old), rn = rateOf(c);
+  if (!ro || !rn) { toast(t('curNoRate')); buildCur(); fetchRates(); return; }
+  S.start = Math.round(S.start / ro * rn * 100) / 100;
+  S.cur = c;
+  document.getElementById('inStart').value = S.start;
+  save(); applyLang();
+}
+async function fetchRates() {
+  try {
+    const r = await fetch('https://open.er-api.com/v6/latest/USD');
+    const j = await r.json();
+    if (j && j.rates) {
+      RATES = {t: Date.now(), r: j.rates};
+      try { localStorage.setItem(RATE_KEY, JSON.stringify(RATES)); } catch (e) {}
+      buildCur(); render();
+    }
+  } catch (e) {}
+}
+if (!RATES || Date.now() - RATES.t > 43200000) fetchRates();
+
+function buildVoice() {
+  const sel = document.getElementById('voiceSel'); if (!sel) return;
+  sel.innerHTML = '';
+  const a = document.createElement('option'); a.value = ''; a.textContent = t('voiceAuto'); sel.appendChild(a);
+  LANGS.forEach(l => {
+    const o = document.createElement('option'); o.value = l[0];
+    o.textContent = l[1] + (pickVoice(l[0]) ? '' : ' (' + t('voiceNone') + ')');
+    sel.appendChild(o);
+  });
+  sel.value = S.voice || '';
+}
+function setVoice(v) { S.voice = v; save(); if (S.sound) soundTest(); }
+function setGender(g) { S.gender = g; save(); if (S.sound) soundTest(); }
+
+function cMoney(n) { return money(n); }
+function curList() {
+  const list = (RATES && RATES.r ? Object.keys(RATES.r) : FALLBACK_CUR).slice();
+  [S.cur || 'USD', S.riskCur].forEach(c => { if (c && !list.includes(c)) list.push(c); });
+  return list.sort();
+}
+function buildCalcCur() {
+  const el = document.getElementById('calcRiskCur'); if (!el) return;
+  const keep = S.riskCur || S.cur || 'USD';
+  el.innerHTML = '';
+  curList().forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c + ' — ' + curName(c); el.appendChild(o); });
+  el.value = keep;
+}
+function openCalc() {
+  closeSettings();
+  document.getElementById('inCalcPay').value = (S.calcPay !== undefined && S.calcPay !== '') ? S.calcPay : S.payout;
+  document.getElementById('inCalcSteps').value = S.calcSteps || 5;
+  document.getElementById('inCalcRisk').value = S.riskLimit || '';
+  document.getElementById('inCalcBase').value = S.calcBase || '';
+  buildCalcCur();
+  document.getElementById('calcOverlay').classList.add('on');
+  calcRender();
+}
+function closeCalc() { kbClose(); document.getElementById('calcOverlay').classList.remove('on'); }
+let calcT = null;
+function calcRender() { clearTimeout(calcT); calcT = setTimeout(calcRenderNow, 200); }
+function calcAuto() {
+  kbClose();
+  const p = parseFloat(document.getElementById('inCalcPay').value) / 100;
+  const steps = Math.min(12, Math.floor(parseFloat(document.getElementById('inCalcSteps').value)));
+  const rv = parseFloat(document.getElementById('inCalcRisk').value);
+  const rc = document.getElementById('calcRiskCur').value || S.cur || 'USD', main = S.cur || 'USD';
+  let limit = S.start;
+  if (rv > 0) {
+    if (rc === main) limit = rv;
+    else {
+      const a = rateOf(rc), b = rateOf(main);
+      if (!(a && b)) { toast(t('curNoRate')); return; }
+      limit = rv / a * b;
+    }
+  }
+  if (!(p > 0) || !(steps >= 1) || !(limit > 0)) { toast(t('calcNeed')); return; }
+  let total = 0;
+  for (let k = 1; k <= steps; k++) total += k === 1 ? 1 : (total + p) / p;
+  const first = Math.floor(limit / total * 100 + 1e-7) / 100;
+  if (!(first > 0)) { toast(t('calcTooSmall')); return; }
+  document.getElementById('inCalcBase').value = first.toFixed(2);
+  calcRenderNow();
+}
+function calcRenderNow() {
+  const payV = document.getElementById('inCalcPay').value, stV = document.getElementById('inCalcSteps').value;
+  const riskV = document.getElementById('inCalcRisk').value, rc = document.getElementById('calcRiskCur').value || S.cur || 'USD';
+  const pay = parseFloat(payV), steps = Math.min(12, Math.floor(parseFloat(stV)));
+  const own = document.getElementById('inCalcBase').value;
+  const base = parseFloat(own) > 0 ? parseFloat(own) : S.start * S.entry / 100;
+  S.calcBase = own; S.riskLimit = riskV; S.riskCur = rc;
+  let limit = S.start, note = '';
+  const rv = parseFloat(riskV), main = S.cur || 'USD';
+  if (rv > 0) {
+    if (rc === main) limit = rv;
+    else {
+      const a = rateOf(rc), b = rateOf(main);
+      if (a && b) limit = rv / a * b; else note = t('curNoRate');
+    }
+  }
+  const head = document.getElementById('calcHead'), body = document.getElementById('calcBody'), warn = document.getElementById('calcWarn');
+  const info = document.getElementById('calcBaseTxt');
+  head.innerHTML = '<tr><th>' + t('calcStep') + '</th><th>' + t('calcEntry') + '</th><th>' + t('calcRisk') + '</th><th>' + t('calcWin') + '</th></tr>';
+  body.innerHTML = ''; warn.textContent = note;
+  info.textContent = t('calcBase') + ': ' + cMoney(base) + '  ·  ' + t('calcLimit') + ': ' + cMoney(limit);
+  const p = pay / 100;
+  if (!(p > 0) || !(base > 0) || !(steps >= 1)) return;
+  S.calcPay = payV; S.calcSteps = steps; save();
+  let prev = 0, over = false, safe = 0, broke = false;
+  for (let k = 1; k <= steps; k++) {
+    const e = k === 1 ? base : (prev + base * p) / p;
+    const risk = prev + e;
+    const bad = risk > limit + 1e-9;
+    if (bad) { over = true; broke = true; } else if (!broke) safe++;
+    body.insertAdjacentHTML('beforeend',
+      '<tr' + (bad ? ' style="color:var(--red)"' : '') + '><td><strong>' + k + '</strong></td><td>' + cMoney(e) + '</td><td>' + cMoney(risk) +
+      '<br><small>(' + (S.start > 0 ? (risk / S.start * 100).toFixed(0) : '-') + '%)</small></td><td class="' + (bad ? '' : 'g') + '">+' + cMoney(base * p) + '</td></tr>');
+    prev = risk;
+  }
+  info.textContent += '  ·  ' + t('calcSafe').replace('{n}', safe);
+  if (over) warn.textContent = (note ? note + ' ' : '') + t('calcWarn').replace('{l}', cMoney(limit));
+}
+
+try { history.pushState({ato: 1}, ''); } catch (e) {}
+window.addEventListener('popstate', () => {
+  const calc = document.getElementById('calcOverlay'), set = document.getElementById('overlay'), kb = document.getElementById('kbd');
+  if (calc.classList.contains('on')) closeCalc();
+  else if (set.classList.contains('on')) closeSettings();
+  else if (kb.classList.contains('on')) kbClose();
+  try { history.pushState({ato: 1}, ''); } catch (e) {}
+});
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+(function () {
+  function fill(id, txt, base) {
+    const el = document.getElementById(id);
+    Array.from(txt).forEach((ch, i) => {
+      const sp = document.createElement('span');
+      sp.className = 'nl';
+      sp.textContent = ch === ' ' ? '\u00A0' : ch;
+      sp.style.animationDelay = (base + i * 0.09) + 's';
+      el.appendChild(sp);
+    });
+  }
+  fill('spA', 'ARJU TRADER', 0.1);
+  fill('spB', 'OFFICIAL', 1.2);
+  setTimeout(() => {
+    const sp = document.getElementById('splash');
+    sp.classList.add('out');
+    splashDone = true; showAuthIfNeeded();
+    setTimeout(() => sp.remove(), 700);
+  }, 3000);
+})();
+
+const LINKS = {facebook: '', youtube: '', instagram: '', telegram: '', whatsapp: ''};
+const SUPPORT = {telegram: '', whatsapp: ''};
+const SOC_ICONS = [['facebook','facebook','#1877f2'],['youtube','youtube','#ff0000'],['instagram','instagram','#e1306c'],['telegram','telegram','#26a5e4'],['whatsapp','whatsapp','#25d366']];
+function openLink(u) {
+  if (!u) { toast(t('linkNone')); return; }
+  try { window.open(u, '_blank'); } catch (e) { location.href = u; }
+}
+function renderLinks() {
+  const el = document.getElementById('socSettings');
+  if (!el) return;
+  el.innerHTML = '';
+  SOC_ICONS.forEach(([k, icKey, col]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'soc'; b.style.background = col;
+    b.setAttribute('aria-label', k);
+    b.innerHTML = '<span class="ico">' + (SVG_ICONS[icKey] || '') + '</span>';
+    b.onclick = () => openLink(LINKS[k]);
+    el.appendChild(b);
+  });
+}
+async function loadLinks() {
+  if (!db) return;
+  try {
+    const d = await db.collection('ato_config').doc('links').get();
+    if (d.exists) {
+      const v = d.data();
+      Object.assign(LINKS, v.links || {}); Object.assign(SUPPORT, v.support || {});
+      renderLinks();
+    }
+  } catch (e) { console.warn(e); }
+}
+function openSupport() { document.getElementById('supOverlay').classList.add('on'); }
+function closeSupport() { document.getElementById('supOverlay').classList.remove('on'); }
+
+function updMM() {
+  const el = document.getElementById('mmBody'); if (!el) return;
+  const bal = dayStart(DAYS), inf = dayInfo(null, bal);
+  const tp = inf.tpAmt !== null ? inf.tpAmt : inf.entry * inf.pay;
+  const sl = inf.slAmt !== null ? inf.slAmt : inf.entry;
+  const n = cnt(), worst = inf.entry * n;
+  const row = (a, b, c) => '<div class="r2"><span>' + a + '</span><b' + (c ? ' class="' + c + '"' : '') + '>' + b + '</b></div>';
+  el.innerHTML =
+    row(t('mmBal'), cMoney(bal)) +
+    row(t('mmEntry'), cMoney(inf.entry) + ' (' + (+S.entry || 0) + '%)') +
+    row(t('mmTarget'), '+' + cMoney(tp), 'g') +
+    row(t('mmLoss'), '-' + cMoney(sl), 'r') +
+    row(t('mmWorst').replace('{n}', n), '-' + cMoney(worst) + (bal > 0 ? ' (' + (worst / bal * 100).toFixed(1) + '%)' : ''), 'r') +
+    row(t('mmRR'), (+S.payout || 0) + '%');
+}
+
+let authMode = 'up', authChecked = false, guest = false, splashDone = false;
+function authApply() {
+  document.getElementById('authTitle').textContent = t(authMode === 'up' ? 'authUp' : 'authIn');
+  document.getElementById('authBtn').textContent = t(authMode === 'up' ? 'authUp' : 'authIn');
+  document.getElementById('authToggle').textContent = t(authMode === 'up' ? 'aToIn' : 'aToUp');
+  document.getElementById('aNameWrap').style.display = authMode === 'up' ? 'block' : 'none';
+  document.getElementById('aMsg').textContent = '';
+}
+function authToggle() { authMode = authMode === 'up' ? 'in' : 'up'; authApply(); }
+function authSkip() { guest = true; hideAuth(); }
+function hideAuth() { kbClose(); document.getElementById('authScreen').classList.remove('on'); }
+function showAuthIfNeeded() {
+  if (!splashDone || user || guest) return;
+  if (auth && !authChecked) return;
+  authApply();
+  document.getElementById('authScreen').classList.add('on');
+}
+function authMsg(m) { document.getElementById('aMsg').textContent = m; }
+function authErr(e) {
+  const c = e && e.code || '';
+  if (c === 'auth/email-already-in-use') return t('aExists');
+  if (c === 'auth/weak-password') return t('aShort');
+  if (c === 'auth/invalid-email') return t('aBadMail');
+  if (c === 'auth/operation-not-allowed') return t('aOff');
+  if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-login-credentials'].includes(c)) return t('aWrong');
+  return t('errPre') + ((e && e.message) || c);
+}
+async function doAuth() {
+  kbClose();
+  const name = document.getElementById('aName').value.trim();
+  const email = document.getElementById('aEmail').value.trim();
+  const pw = document.getElementById('aPass').value;
+  if (!email || !pw || (authMode === 'up' && !name)) { authMsg(t('aFill')); return; }
+  if (pw.length < 6 && authMode === 'up') { authMsg(t('aShort')); return; }
+  if (!auth) { authMsg(t('noFb')); return; }
+  authMsg('...');
+  try {
+    if (authMode === 'up') {
+      const cr = await auth.createUserWithEmailAndPassword(email, pw);
+      try { await cr.user.updateProfile({displayName: name}); } catch (e) {}
+      S.name = name; save(); updateUser();
+      try { await db.collection('ato_users').doc(cr.user.uid).set({name, email, created: Date.now(), last: Date.now()}, {merge: true}); } catch (e) {}
+    } else {
+      await auth.signInWithEmailAndPassword(email, pw);
+    }
+    authMsg('');
+  } catch (e) { authMsg(authErr(e)); }
+}
+function onUserIn(u) {
+  if (!S.name && u.displayName) { S.name = u.displayName; persistLocal(); updateUser(); }
+  if (db) { try { db.collection('ato_users').doc(u.uid).set({name: S.name || u.displayName || '', email: u.email || '', last: Date.now()}, {merge: true}); } catch (e) {} }
+}
+(function () {
+  const el = document.getElementById('authLogo');
+  Array.from('ARJU TRADER OFFICIAL').forEach(ch => {
+    const sp = document.createElement('span'); sp.className = 'nl'; sp.textContent = ch === ' ' ? '\u00A0' : ch; el.appendChild(sp);
+  });
+})();
+
+applyIcons();
+load();
+kbInit();
+syncInputs();
+render();
+initFirebase();
+renderLinks();
+tickClock();
+setInterval(tickClock, 1000);
+</script>
+</body>
+</html>
